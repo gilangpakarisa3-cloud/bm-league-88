@@ -36,6 +36,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { LiveClock } from '@/components/live-clock';
+import { BgmManager } from '@/components/bgm-manager';
 
 const LEAGUE_ID = 'main-league';
 
@@ -626,6 +627,9 @@ export default function SettingsPage() {
                             </Button>
                         </CardContent>
                     </div>
+
+                    {/* 4. BACKGROUND MUSIC (BGM) CONTROLLER */}
+                    <BgmManager />
 
                 </div>
 

@@ -1,0 +1,17 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /bgm/{allPaths=**} {
+      // Allow public read so all dashboard visitors can stream the active BGM
+      allow read: if true;
+
+      // Allow delete (request.resource == null) or MP3 uploads <= 5 MB
+      allow write: if request.resource == null
+        || (
+          request.resource.size <= 5 * 1024 * 1024
+          && request.resource.contentType == 'audio/mpeg'
+        );
+    }
+  }
+}
