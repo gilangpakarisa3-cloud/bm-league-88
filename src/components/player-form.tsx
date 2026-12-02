@@ -21,6 +21,7 @@ import { useFirestore, useMemoFirebase } from '@/firebase/provider';
 import { collection, doc, writeBatch, query, where, getDocs } from 'firebase/firestore';
 import React, { useEffect } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
+import { triggerHaptic } from '@/lib/haptics';
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -207,15 +208,19 @@ export function PlayerForm({ player, onSave }: PlayerFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit((data) => { triggerHaptic('medium'); return onSubmit(data); })} className="space-y-5">
         <FormField
           control={form.control}
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t('player_name')}</FormLabel>
+              <FormLabel className="text-xs font-bold uppercase tracking-wider text-white/75">{t('player_name')}</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Andi 'The Ace'" {...field} />
+                <Input
+                  placeholder="e.g., Andi 'The Ace'"
+                  className="h-12 bg-black/50 border-white/15 rounded-xl text-base md:text-sm"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -226,7 +231,7 @@ export function PlayerForm({ player, onSave }: PlayerFormProps) {
           name="teamId"
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>{t('team')}</FormLabel>
+              <FormLabel className="text-xs font-bold uppercase tracking-wider text-white/75">{t('team')}</FormLabel>
               <FormControl>
                 <Combobox
                   options={teamOptions}
@@ -241,8 +246,8 @@ export function PlayerForm({ player, onSave }: PlayerFormProps) {
             </FormItem>
           )}
         />
-        <div className="flex justify-end gap-2">
-          <Button type="submit" disabled={isLoadingTeams}>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button type="submit" disabled={isLoadingTeams} className="w-full sm:w-auto h-12 rounded-2xl font-black uppercase tracking-wider">
             {player ? t('save_changes') : t('create_player')}
           </Button>
         </div>

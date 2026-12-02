@@ -1,7 +1,14 @@
 'use client';
 
 import React, { useRef, useState, useMemo, useEffect } from 'react';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalTitle,
+  ResponsiveModalDescription,
+} from '@/components/ui/responsive-modal';
+import { sharePosterFile } from '@/lib/native-share';
+import { triggerHaptic } from '@/lib/haptics';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
@@ -300,13 +307,48 @@ export function StandingsShareDialog({
     setTimeout(() => setIsCopiedText(false), 2500);
   };
 
+  const handleNativeShare = async () => {
+    if (!cardRef.current) return;
+    triggerHaptic('medium');
+    try {
+      setIsCopyingImage(true);
+      await prepareCardImages();
+      const blob = await toBlob(cardRef.current, captureOptions);
+      if (!blob) throw new Error('Gagal merender poster klasemen.');
+
+      const result = await sharePosterFile({
+        blob,
+        getFallbackDataUrl: () => toPng(cardRef.current!, captureOptions),
+        fileName: `BM88-KLASEMEN-${format(now, 'yyyyMMdd-HHmm')}.png`,
+        title: `Klasemen BM League 88 — ${activeSeason?.name || ''}`,
+        text: getShareText(),
+      });
+
+      if (result.status === 'downloaded') {
+        toast({
+          title: 'Poster Diunduh! 📥',
+          description: 'Browser belum mendukung share file langsung; gambar PNG telah diunduh.',
+        });
+      }
+    } catch (err: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Gagal Membagikan Poster',
+        description: err.message || 'Terjadi kesalahan saat membagikan poster.',
+      });
+    } finally {
+      setIsCopyingImage(false);
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent 
-        className="max-w-2xl w-[96vw] sm:w-[92vw] max-h-[92vh] flex flex-col bg-[#05070b]/98 border border-white/20 p-0 overflow-hidden rounded-[2rem] shadow-[0_25px_80px_rgba(0,0,0,0.95)] z-50 text-white"
+    <ResponsiveModal open={open} onOpenChange={onOpenChange}>
+      <ResponsiveModalContent
+        sheetClassName="h-[90dvh] max-h-[90dvh] p-0 overflow-hidden bg-[#05070b] text-white"
+        dialogClassName="max-w-2xl w-[96vw] sm:w-[92vw] max-h-[92vh] flex flex-col bg-[#05070b]/98 border border-white/20 p-0 overflow-hidden rounded-[2rem] shadow-[0_25px_80px_rgba(0,0,0,0.95)] z-50 text-white"
       >
         {/* Header Modal Bar */}
-        <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-white/[0.02] shrink-0">
+        <div className="p-4 sm:p-5 pr-12 sm:pr-5 border-b border-white/10 flex items-center justify-between bg-white/[0.02] shrink-0">
           <div className="flex items-center gap-3">
             <div 
               className="p-2 rounded-xl border flex items-center justify-center shadow-lg"
@@ -319,15 +361,15 @@ export function StandingsShareDialog({
               <Scan className="w-4 h-4" style={{ color: primaryHex }} />
             </div>
             <div>
-              <DialogTitle className="text-sm sm:text-base font-black uppercase tracking-wider font-headline text-white flex items-center gap-2">
+              <ResponsiveModalTitle className="text-sm sm:text-base font-black uppercase tracking-wider font-headline text-white flex items-center gap-2">
                 Share Poster Klasemen
-                <span className="text-[10px] not- font-mono px-2 py-0.5 rounded bg-white/10 text-white/70">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-white/70">
                   ESPORTS HUD HD
                 </span>
-              </DialogTitle>
-              <DialogDescription className="text-[11px] text-white/50 font-medium">
+              </ResponsiveModalTitle>
+              <ResponsiveModalDescription className="text-[11px] text-white/50 font-medium">
                 Bagikan poster tabel klasemen lengkap resmi langsung ke WhatsApp
-              </DialogDescription>
+              </ResponsiveModalDescription>
             </div>
           </div>
         </div>
@@ -548,12 +590,27 @@ export function StandingsShareDialog({
           </div>
         </div>
 
-        {/* Action Buttons: Kirim WA Langsung, Salin Gambar, Salin Teks, Unduh */}
-        <div className="p-4 sm:p-5 pt-3 flex flex-wrap gap-2.5 bg-[#05070b] border-t border-white/10 shrink-0 z-20">
+        {/* Action Buttons: Native Share, Kirim WA Langsung, Salin Gambar, Salin Teks, Unduh */}
+        <div className="p-4 sm:p-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-5 flex flex-wrap gap-2 bg-[#05070b] border-t border-white/10 shrink-0 z-20">
+          <Button
+            type="button"
+            onClick={handleNativeShare}
+            disabled={isCopyingImage}
+            className="w-full sm:w-auto flex-1 min-w-[200px] h-11 rounded-xl font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-lg md:hidden"
+            style={{
+              backgroundColor: primaryHex,
+              color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
+              boxShadow: `0 0 20px ${primaryHex}50`
+            }}
+          >
+            <Share2 className="w-4 h-4 mr-2" />
+            {isCopyingImage ? 'MENYIAPKAN POSTER...' : 'BAGIKAN POSTER (IG / WA)'}
+          </Button>
+
           <Button
             type="button"
             onClick={handleSendToWhatsApp}
-            className="flex-1 min-w-[200px] h-11 rounded-xl font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-lg bg-emerald-500 hover:bg-emerald-400 text-black border border-emerald-400/40"
+            className="flex-1 min-w-[160px] h-11 rounded-xl font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-lg bg-emerald-500 hover:bg-emerald-400 text-black border border-emerald-400/40"
           >
             <Share2 className="w-4 h-4 mr-2" />
             KIRIM LANGSUNG KE WA
@@ -613,7 +670,7 @@ export function StandingsShareDialog({
             PNG
           </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
   );
 }

@@ -26,6 +26,7 @@ import { useFirestore } from '@/firebase/provider';
 import { collection, doc } from 'firebase/firestore';
 import { setDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { useTranslation } from '@/hooks/use-translation';
+import { triggerHaptic } from '@/lib/haptics';
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -105,15 +106,15 @@ export function TeamForm({ team, onSave }: TeamFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit((data) => { triggerHaptic('medium'); onSubmit(data); })} className="space-y-5">
         <FormField
           control={form.control}
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t('team_name')}</FormLabel>
+              <FormLabel className="text-xs font-bold uppercase tracking-wider text-white/75">{t('team_name')}</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Real Madrid" {...field} />
+                <Input placeholder="e.g., Real Madrid" className="h-12 bg-black/50 border-white/15 rounded-xl text-base md:text-sm" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -124,10 +125,10 @@ export function TeamForm({ team, onSave }: TeamFormProps) {
           name="tier"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Team Tier (Power Level)</FormLabel>
+              <FormLabel className="text-xs font-bold uppercase tracking-wider text-white/75">Team Tier (Power Level)</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value.toString()}>
                 <FormControl>
-                  <SelectTrigger className="bg-black/40 border-white/10 font-black uppercase">
+                  <SelectTrigger className="h-12 bg-black/40 border-white/15 rounded-xl font-black uppercase text-base md:text-sm">
                     <SelectValue placeholder="Select Tier" />
                   </SelectTrigger>
                 </FormControl>
@@ -143,8 +144,8 @@ export function TeamForm({ team, onSave }: TeamFormProps) {
             </FormItem>
           )}
         />
-        <div className="flex justify-end gap-2">
-          <Button type="submit">{team ? t('save_changes') : t('create_team')}</Button>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button type="submit" className="w-full sm:w-auto h-12 rounded-2xl font-black uppercase tracking-wider">{team ? t('save_changes') : t('create_team')}</Button>
         </div>
       </form>
     </Form>

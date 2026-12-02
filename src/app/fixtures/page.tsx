@@ -14,6 +14,15 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import {
+    ResponsiveModal,
+    ResponsiveModalContent,
+    ResponsiveModalDescription,
+    ResponsiveModalFooter,
+    ResponsiveModalHeader,
+    ResponsiveModalTitle,
+} from '@/components/ui/responsive-modal';
+import { triggerHaptic } from '@/lib/haptics';
+import {
     Select,
     SelectContent,
     SelectItem,
@@ -581,29 +590,34 @@ export default function FixturesPage() {
     const isLoading = isLoadingSeasons || isLoadingPlayers || isLoadingTeams || !isPasswordLoaded;
 
     return (
-        <div className="max-w-[92rem] mx-auto px-2 sm:px-4 py-5 sm:py-8 relative">
+        <div className="max-w-[92rem] mx-auto px-2.5 sm:px-4 py-4 sm:py-8 relative">
             <div className="absolute top-0 right-0 -z-10 w-[300px] sm:w-[600px] h-[300px] sm:h-[600px] bg-primary/5 rounded-full blur-[100px] sm:blur-[150px] pointer-events-none" />
             <div className="absolute bottom-0 left-0 -z-10 w-[250px] sm:w-[500px] h-[250px] sm:h-[500px] bg-accent/5 rounded-full blur-[80px] sm:blur-[120px] pointer-events-none" />
 
-            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 space-y-4 sm:space-y-6">
-                <div className="flex flex-col lg:flex-row items-stretch justify-center gap-3 sm:gap-4 max-w-6xl mx-auto">
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 space-y-3.5 sm:space-y-6">
+                <div className="flex flex-col lg:flex-row items-stretch justify-center gap-2.5 sm:gap-4 max-w-6xl mx-auto">
+                    {/* Mobile Live Status Strip (< md) */}
+                    <div className="md:hidden w-full">
+                        <LiveClock theme={theme} />
+                    </div>
+
                     <div
-                        className="flex flex-col justify-center flex-1 w-full min-w-0 max-w-3xl px-4 py-3 sm:px-6 sm:py-4 gap-2.5 sm:gap-3 relative overflow-hidden bg-[#0a0d14] backdrop-blur-3xl border border-white/10 rounded-2xl sm:rounded-3xl shadow-[0_15px_45px_rgba(0,0,0,0.7)]"
+                        className="flex flex-col justify-center flex-1 w-full min-w-0 max-w-3xl px-4 py-3.5 sm:px-6 sm:py-4 gap-2.5 sm:gap-3 relative overflow-hidden bg-[#0a0d14]/92 backdrop-blur-3xl border border-white/[0.12] rounded-[24px] sm:rounded-3xl shadow-[0_15px_45px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.12)]"
                     >
                         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4 min-w-0">
                             <div className="space-y-1.5 min-w-0 flex-1">
                                 {/* Top Telemetry Strip */}
-                                <div className="flex flex-wrap items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                     <div
                                         className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full backdrop-blur-md border shrink-0"
-                                        style={{ backgroundColor: `${theme.primaryHex}15`, borderColor: `${theme.primaryHex}40` }}
+                                        style={{ backgroundColor: `${theme.primaryHex}18`, borderColor: `${theme.primaryHex}45` }}
                                     >
                                         <div
                                             className="w-2 h-2 rounded-full animate-pulse"
                                             style={{ backgroundColor: theme.primaryHex }}
                                         />
                                         <span
-                                            className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em]"
+                                            className="text-[10px] font-black uppercase tracking-[0.16em] sm:tracking-[0.3em]"
                                             style={{ color: theme.primaryHex }}
                                         >
                                             Live Match Feed
@@ -611,20 +625,20 @@ export default function FixturesPage() {
                                     </div>
 
                                     <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-sm max-w-full">
-                                        <span className="text-[9px] font-black uppercase tracking-[0.15em] font-mono text-white/60 truncate">
-                                            {theme.sysTag} • {theme.editionName}
+                                        <span className="text-[10px] sm:text-[9px] font-bold sm:font-black uppercase tracking-[0.12em] sm:tracking-[0.15em] font-mono text-white/65 truncate">
+                                            {theme.editionName}
                                         </span>
                                     </div>
                                 </div>
 
-                                {/* Ultra Futuristic & Ultra Sport Dual-Tone Headline */}
+                                {/* Headline */}
                                 <div className="relative min-w-0">
-                                    <h1 className="font-headline text-3xl sm:text-6xl font-black tracking-tight text-white uppercase leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] flex flex-wrap items-baseline gap-x-2.5 sm:gap-x-4 py-1 pr-4">
-                                        <span className="inline-block text-white pr-1">
+                                    <h1 className="font-headline text-[1.9rem] sm:text-6xl font-black tracking-tight text-white uppercase leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] flex flex-wrap items-baseline gap-x-2 sm:gap-x-4 py-0.5 sm:py-1">
+                                        <span className="inline-block text-white">
                                             {t('fixtures_page_title').split(' ')[0]}
                                         </span>
                                         <span
-                                            className="inline-block pr-2"
+                                            className="inline-block"
                                             style={{
                                                 color: theme.primaryHex,
                                                 textShadow: `0 0 25px ${theme.glowRgba}`
@@ -633,9 +647,8 @@ export default function FixturesPage() {
                                             {t('fixtures_page_title').split(' ').slice(1).join(' ')}
                                         </span>
                                     </h1>
-                                    {/* Aerodynamic Speed Conduit Line */}
                                     <div
-                                        className="h-[3px] w-28 sm:w-44 mt-1 rounded-full"
+                                        className="h-[2.5px] sm:h-[3px] w-24 sm:w-44 mt-1 rounded-full"
                                         style={{
                                             background: `linear-gradient(to right, ${theme.primaryHex}, ${theme.secondaryHex}, transparent)`,
                                             boxShadow: `0 0 12px ${theme.glowRgba}`
@@ -645,9 +658,9 @@ export default function FixturesPage() {
                             </div>
 
                             {activeSeason && (
-                                <div className="flex flex-wrap md:flex-col items-start md:items-end gap-1.5 shrink-0">
+                                <div className="flex flex-wrap md:flex-col items-center md:items-end gap-1.5 shrink-0">
                                     <Badge
-                                        className="font-black tracking-[0.15em] text-[9px] sm:text-[10px] h-6 sm:h-7 px-3 sm:px-4 uppercase rounded-full backdrop-blur-md flex items-center gap-1.5 border shadow-md shrink-0"
+                                        className="font-black tracking-[0.14em] text-[10px] h-6 sm:h-7 px-3 sm:px-4 uppercase rounded-full backdrop-blur-md flex items-center gap-1.5 border shadow-md shrink-0"
                                         style={{
                                             backgroundColor: `${theme.primaryHex}20`,
                                             color: theme.primaryHex,
@@ -660,38 +673,42 @@ export default function FixturesPage() {
                                         />
                                         {activeSeason.status}
                                     </Badge>
-                                    <div className="flex items-center gap-1.5 bg-white/[0.04] px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border border-white/10 backdrop-blur-sm shadow-inner shrink-0">
-                                        <CalendarIcon className="w-3 h-3 shrink-0" style={{ color: theme.primaryHex }} />
-                                        {formattedDateRange && <p className="text-[9px] sm:text-[10px] font-black text-white/70 uppercase tracking-wider">{formattedDateRange}</p>}
-                                    </div>
+                                    {formattedDateRange && (
+                                        <div className="flex items-center gap-1.5 bg-white/[0.04] px-2.5 sm:px-3 py-1 rounded-full border border-white/10 backdrop-blur-sm shadow-inner shrink-0">
+                                            <CalendarIcon className="w-3 h-3 shrink-0" style={{ color: theme.primaryHex }} />
+                                            <p className="text-[10px] font-bold sm:font-black text-white/75 uppercase tracking-wider">{formattedDateRange}</p>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>
 
                         {activeSeason && (
-                            <div className="relative z-10 pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 min-w-0">
-                                <div className="flex items-center gap-2 bg-white/[0.03] border border-white/10 px-2.5 py-1 rounded-xl backdrop-blur-sm min-w-0 flex-1">
+                            <div className="relative z-10 pt-2.5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 min-w-0">
+                                <div className="flex items-center gap-2 bg-white/[0.035] border border-white/10 px-3 py-1.5 rounded-xl backdrop-blur-sm min-w-0 flex-1">
                                     <div
                                         className="w-2 h-2 rounded-full shrink-0"
                                         style={{ backgroundColor: theme.primaryHex, boxShadow: `0 0 8px ${theme.glowRgba}` }}
                                     />
-                                    <p className="text-xs sm:text-sm lg:text-base font-black text-white/90 tracking-tight uppercase truncate min-w-0 flex-1">
+                                    <p className="text-xs sm:text-sm lg:text-base font-black text-white/95 tracking-tight uppercase truncate min-w-0 flex-1">
                                         {activeSeason.name}
                                     </p>
                                 </div>
 
                                 {matches && matches.length > 0 && (
-                                    <div className="w-full sm:w-[200px] md:w-[220px] shrink-0 space-y-1 bg-white/[0.02] border border-white/10 px-2.5 py-1.5 rounded-xl backdrop-blur-sm">
+                                    <div className="w-full sm:w-[210px] md:w-[230px] shrink-0 space-y-1.5 bg-white/[0.025] border border-white/10 px-3 py-2 rounded-xl backdrop-blur-sm">
                                         <div className="flex justify-between items-center">
-                                            <div className="flex items-center gap-1">
-                                                <Activity className="w-2.5 h-2.5 animate-pulse shrink-0" style={{ color: theme.primaryHex }} />
-                                                <span className="text-[8px] font-black uppercase tracking-[0.15em] text-white/50">Progress</span>
+                                            <div className="flex items-center gap-1.5">
+                                                <Activity className="w-3 h-3 animate-pulse shrink-0" style={{ color: theme.primaryHex }} />
+                                                <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">
+                                                    {completedMatchesForDisplay}/{totalMatchesForDisplay} Laga
+                                                </span>
                                             </div>
-                                            <span className="text-[9px] sm:text-[10px] font-black" style={{ color: theme.primaryHex }} suppressHydrationWarning>
-                                                [{progressPercentage.toFixed(0)}%]
+                                            <span className="text-[11px] font-black tabular-nums" style={{ color: theme.primaryHex }} suppressHydrationWarning>
+                                                {progressPercentage.toFixed(0)}%
                                             </span>
                                         </div>
-                                        <div className="relative h-1 w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
+                                        <div className="relative h-1.5 w-full bg-white/[0.07] rounded-full overflow-hidden">
                                             <div
                                                 className="absolute left-0 top-0 h-full rounded-full transition-all duration-1000 ease-out"
                                                 style={{
@@ -701,32 +718,93 @@ export default function FixturesPage() {
                                                 }}
                                             />
                                         </div>
-                                        <p className="text-[7px] font-black tracking-[0.15em] uppercase text-white/40 text-right">
-                                            {completedMatchesForDisplay}/{totalMatchesForDisplay} UNITS
-                                        </p>
                                     </div>
                                 )}
                             </div>
                         )}
                     </div>
-                    <div className="w-full lg:w-[300px] xl:w-[320px] flex items-stretch shrink-0"><LiveClock className="h-full" theme={theme} /></div>
+                    <div className="hidden md:flex w-full lg:w-[300px] xl:w-[320px] items-stretch shrink-0"><LiveClock className="h-full" theme={theme} /></div>
                 </div>
 
                 <LiveScoreTicker activeSeasonId={activeSeasonId} teamsById={teamsById} playersById={playersById} isAdmin={isAdmin} theme={theme} />
 
-                {/* AERODYNAMIC CONTROLS HUB */}
+                {/* MOBILE COMPACT LIQUID GLASS SEASON & ADMIN BAR (< md) */}
+                <div
+                    className="md:hidden relative w-full rounded-[24px] p-2.5 liquid-glass flex items-center gap-2"
+                    style={{ borderColor: `${theme.primaryHex}30` }}
+                >
+                    <div
+                        className="flex items-center gap-1.5 bg-black/55 border rounded-2xl p-1 flex-1 min-w-0 shadow-inner"
+                        style={{ borderColor: `${theme.primaryHex}35` }}
+                    >
+                        <div
+                            className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0"
+                            style={{ backgroundColor: `${theme.primaryHex}20`, color: theme.primaryHex }}
+                        >
+                            <Scan className="w-4 h-4" />
+                        </div>
+                        <Select
+                            value={activeSeasonId || ''}
+                            onValueChange={(val) => {
+                                triggerHaptic('selection');
+                                setActiveSeasonId(val);
+                            }}
+                            disabled={isLoadingSeasons}
+                        >
+                            <SelectTrigger className="w-full h-9 bg-transparent border-0 font-bold uppercase tracking-tight text-sm text-white focus:ring-0 px-1.5 pr-7 min-w-0 overflow-hidden [&>span]:truncate [&>span]:block [&>span]:min-w-0 shadow-none">
+                                <SelectValue placeholder={t('select_a_season')} />
+                            </SelectTrigger>
+                            <SelectContent className="liquid-glass border border-white/20 rounded-2xl overflow-hidden text-white max-h-[320px]">
+                                {seasons?.map(s => (
+                                    <SelectItem
+                                        key={s.id}
+                                        value={s.id}
+                                        className="font-bold uppercase text-xs text-white/90 focus:bg-white/10 focus:text-white py-2.5 px-3 rounded-xl cursor-pointer"
+                                    >
+                                        {s.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <Button
+                        onClick={() => {
+                            triggerHaptic('selection');
+                            if (isAdmin) setIsAdmin(false);
+                            else setPasswordPromptOpen(true);
+                        }}
+                        className="h-11 px-4 font-headline font-black text-xs uppercase tracking-wider rounded-2xl border shrink-0 active:scale-95 transition-all ios-spring flex items-center gap-1.5"
+                        style={isAdmin ? {
+                            backgroundColor: theme.primaryHex,
+                            color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
+                            borderColor: theme.primaryHex,
+                            boxShadow: `0 0 18px ${theme.glowRgba}`
+                        } : {
+                            backgroundColor: `${theme.primaryHex}15`,
+                            color: theme.primaryHex,
+                            borderColor: `${theme.primaryHex}40`
+                        }}
+                        disabled={!isPasswordLoaded}
+                    >
+                        {isAdmin ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                        <span>{isAdmin ? 'Admin' : 'Buka'}</span>
+                    </Button>
+                </div>
+
+                {/* DESKTOP AERODYNAMIC CONTROLS HUB (md: and up — 100% Intact) */}
                 <div
                     className={cn(
-                        "relative bg-black/70 border p-2.5 sm:p-4 flex flex-wrap items-center gap-3 sm:gap-4 shadow-[0_20px_60px_rgba(0,0,0,0.8)] backdrop-blur-3xl transition-all duration-500 rounded-2xl sm:rounded-3xl",
+                        "hidden md:flex relative bg-black/70 border p-4 flex-wrap items-center gap-4 shadow-[0_20px_60px_rgba(0,0,0,0.8)] backdrop-blur-3xl transition-all duration-500 rounded-3xl",
                         isAdmin ? "w-full" : "w-fit mx-auto"
                     )}
                     style={{
                         borderColor: `${theme.primaryHex}25`
                     }}
                 >
-                    <div className="flex items-center gap-3 w-full sm:w-auto relative group/select min-w-0">
+                    <div className="flex items-center gap-3 w-auto relative group/select min-w-0">
                         <div
-                            className="p-3 hidden xs:flex rounded-2xl items-center justify-center border shrink-0"
+                            className="p-3 flex rounded-2xl items-center justify-center border shrink-0"
                             style={{
                                 backgroundColor: `${theme.primaryHex}15`,
                                 color: theme.primaryHex,
@@ -736,7 +814,7 @@ export default function FixturesPage() {
                             <Scan className="w-4 h-4" />
                         </div>
                         <Select value={activeSeasonId || ''} onValueChange={activeSeasonId => setActiveSeasonId(activeSeasonId)} disabled={isLoadingSeasons}>
-                            <SelectTrigger className="w-full sm:w-auto min-w-0 max-w-full sm:max-w-[340px] md:max-w-[420px] lg:max-w-[500px] h-12 sm:h-14 bg-white/5 border border-white/10 font-black uppercase tracking-tight text-xs sm:text-sm rounded-2xl sm:rounded-full focus:border-white/30 transition-all px-4 sm:px-6 pr-9 sm:pr-11 overflow-hidden shadow-inner text-left justify-between [&>span]:line-clamp-1 [&>span]:truncate [&>span]:min-w-0 [&>span]:w-full [&>span]:block">
+                            <SelectTrigger className="w-auto min-w-0 max-w-[420px] lg:max-w-[500px] h-14 bg-white/5 border border-white/10 font-black uppercase tracking-tight text-sm rounded-full focus:border-white/30 transition-all px-6 pr-11 overflow-hidden shadow-inner text-left justify-between [&>span]:line-clamp-1 [&>span]:truncate [&>span]:min-w-0 [&>span]:w-full [&>span]:block">
                                 <SelectValue placeholder={t('select_a_season')} />
                             </SelectTrigger>
                             <SelectContent className="bg-[#0A192F]/98 border border-white/20 rounded-2xl overflow-hidden backdrop-blur-3xl p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.9)] max-h-[350px]">
@@ -753,11 +831,11 @@ export default function FixturesPage() {
                         </Select>
                     </div>
 
-                    <div className={cn("flex items-center gap-2", isAdmin ? "ml-auto" : "w-full justify-center sm:w-auto")}>
+                    <div className={cn("flex items-center gap-2", isAdmin ? "ml-auto" : "w-auto")}>
                         <Button
                             onClick={() => isAdmin ? setIsAdmin(false) : setPasswordPromptOpen(true)}
                             className={cn(
-                                "h-12 sm:h-14 px-8 font-black text-xs uppercase tracking-[0.2em]  rounded-2xl sm:rounded-full transition-all duration-500 relative overflow-hidden group/admin border",
+                                "h-14 px-8 font-black text-xs uppercase tracking-[0.2em] rounded-full transition-all duration-500 relative overflow-hidden group/admin border",
                                 isAdmin
                                     ? "hover:brightness-110"
                                     : "hover:brightness-125"
@@ -801,44 +879,44 @@ export default function FixturesPage() {
                     activeSeason={activeSeason}
                 />
 
-                <Dialog open={!!editingMatch} onOpenChange={(open) => !open && !isProcessing && setEditingMatch(null)}>
-                    <DialogContent
+                <ResponsiveModal open={!!editingMatch} onOpenChange={(open) => !open && !isProcessing && setEditingMatch(null)}>
+                    <ResponsiveModalContent
                         onOpenAutoFocus={(e) => e.preventDefault()}
                         onCloseAutoFocus={(e) => e.preventDefault()}
-                        className={cn(
-                            "!fixed !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 z-50 w-[95vw] sm:w-[90vw] max-w-2xl max-h-[90vh] flex flex-col border p-0 overflow-hidden bg-black/95 backdrop-blur-3xl rounded-[2.5rem] shadow-[0_25px_80px_rgba(0,0,0,0.95)] focus:outline-none focus-visible:outline-none [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:h-10 [&>button:last-child]:w-10 [&>button:last-child]:rounded-full [&>button:last-child]:bg-white/10 [&>button:last-child]:border [&>button:last-child]:border-white/20 [&>button:last-child]:text-white [&>button:last-child]:hover:bg-white [&>button:last-child]:hover:text-black [&>button:last-child]:transition-all [&>button:last-child]:z-50 [&>button:last-child]:flex [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:opacity-100",
+                        sheetClassName="max-h-[92dvh] px-4"
+                        dialogClassName={cn(
+                            "!fixed !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 z-50 w-[95vw] sm:w-[90vw] max-w-2xl max-h-[90vh] flex flex-col border p-0 overflow-hidden bg-black/95 backdrop-blur-3xl rounded-[2.5rem] shadow-[0_25px_80px_rgba(0,0,0,0.95)] focus:outline-none focus-visible:outline-none",
                             isProcessing && "opacity-80 scale-95 pointer-events-none"
                         )}
                         style={{
                             borderColor: `${theme.primaryHex}4D`,
-                            boxShadow: `0 25px 80px rgba(0,0,0,0.95), 0 0 40px ${theme.primaryHex}26`
                         }}
                     >
-                        {/* Top Racing Accent Tracer */}
+                        {/* Top Racing Accent Tracer (Desktop) */}
                         <div
-                            className="absolute top-0 left-0 right-0 h-[2px] z-20"
+                            className="hidden md:block absolute top-0 left-0 right-0 h-[2px] z-20"
                             style={{
                                 background: `linear-gradient(to right, transparent, ${theme.primaryHex}, transparent)`,
                                 boxShadow: `0 0 20px ${theme.primaryHex}`
                             }}
                         />
 
-                        <DialogHeader className="p-6 sm:p-8 bg-gradient-to-b from-white/[0.05] via-white/[0.02] to-transparent border-b border-white/10 shrink-0 relative overflow-hidden">
-                            <div className="flex items-center gap-4 relative z-10">
+                        <ResponsiveModalHeader className="pb-3 md:p-8 md:bg-gradient-to-b md:from-white/[0.05] md:via-white/[0.02] md:to-transparent border-b border-white/10 shrink-0 relative overflow-hidden">
+                            <div className="flex items-center gap-3 sm:gap-4 relative z-10">
                                 <div
-                                    className="p-3 border rounded-2xl shadow-lg flex items-center justify-center"
+                                    className="p-2.5 sm:p-3 border rounded-2xl shadow-lg flex items-center justify-center shrink-0"
                                     style={{
                                         backgroundColor: `${theme.primaryHex}1A`,
                                         borderColor: `${theme.primaryHex}4D`,
                                         color: theme.primaryHex,
-                                        boxShadow: `0 0 25px ${theme.primaryHex}4D`
+                                        boxShadow: `0 0 20px ${theme.primaryHex}33`
                                     }}
                                 >
-                                    {isProcessing ? <Loader2 className="w-6 h-6 animate-spin" /> : <Zap className="w-6 h-6" style={{ fill: theme.primaryHex }} />}
+                                    {isProcessing ? <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 animate-spin" /> : <Zap className="w-5 h-5 sm:w-6 sm:h-6" style={{ fill: theme.primaryHex }} />}
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <div
-                                        className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-[9px] font-black uppercase tracking-[0.25em] mb-1.5 border shadow-sm"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-[0.2em] mb-1 border shadow-sm"
                                         style={{
                                             backgroundColor: `${theme.primaryHex}1A`,
                                             borderColor: `${theme.primaryHex}4D`,
@@ -849,20 +927,21 @@ export default function FixturesPage() {
                                             className="w-1.5 h-1.5 rounded-full animate-pulse"
                                             style={{ backgroundColor: theme.primaryHex }}
                                         />
-                                        Engagement Uplink // {theme.seasonBadge || activeSeason?.name}
+                                        {theme.seasonBadge || activeSeason?.name || 'Input Skor'}
                                     </div>
-                                    <DialogTitle className="text-2xl sm:text-3xl font-black tracking-tight uppercase pr-6 leading-none text-white drop-shadow-md">
-                                        {isProcessing ? "Menyinkronkan..." : "Update Match Engagement"}
-                                    </DialogTitle>
+                                    <ResponsiveModalTitle className="font-headline text-xl sm:text-3xl font-black tracking-tight uppercase leading-none text-white drop-shadow-md">
+                                        {isProcessing ? "Menyinkronkan..." : t('update_match_score_title')}
+                                    </ResponsiveModalTitle>
                                 </div>
                             </div>
                             {editingMatch && (
-                                <DialogDescription className="text-[10px] font-black text-white/50 uppercase tracking-[0.2em] mt-3 relative z-10 border-t border-white/5 pt-2.5">
-                                    {t('update_match_score_desc', { player1: editingMatch.player1?.name, player2: editingMatch.player2?.name })}
-                                </DialogDescription>
+                                <ResponsiveModalDescription className="text-[11px] font-semibold text-white/55 uppercase tracking-wider mt-2 relative z-10 truncate">
+                                    {editingMatch.player1?.name} vs {editingMatch.player2?.name}
+                                </ResponsiveModalDescription>
                             )}
-                        </DialogHeader>
-                        <div className="flex-1 p-6 sm:p-8 overflow-y-auto max-h-[calc(90vh-180px)] scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
+                        </ResponsiveModalHeader>
+
+                        <div className="flex-1 py-3.5 md:p-8 overflow-y-auto md:max-h-[calc(90vh-180px)] scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
                             {editingMatch && activeSeason && (
                                 <ScoreForm
                                     match={editingMatch}
@@ -884,111 +963,112 @@ export default function FixturesPage() {
                                 />
                             )}
                         </div>
-                        <DialogFooter className="p-4 px-8 bg-black/60 border-t border-white/10 shrink-0 flex items-center justify-end">
+
+                        <ResponsiveModalFooter className="hidden md:flex p-4 px-8 bg-black/60 border-t border-white/10 shrink-0 items-center justify-end">
                             <Button variant="ghost" onClick={() => setEditingMatch(null)} disabled={isProcessing} className="font-black uppercase tracking-[0.25em] text-[11px] text-white/50 hover:text-white transition-all h-10 px-6 rounded-full border border-white/10 hover:border-white/20 hover:bg-white/5">
                                 <span>{t('cancel')}</span>
                             </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
+                        </ResponsiveModalFooter>
+                    </ResponsiveModalContent>
+                </ResponsiveModal>
 
                 <AlertDialog open={!!revertingMatch} onOpenChange={(open) => !open && !isProcessing && setRevertingMatch(null)}>
-                    <AlertDialogContent className="!fixed !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 z-50 w-[95vw] sm:w-[90vw] max-w-lg border border-amber-500/40 bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_80px_rgba(245,158,11,0.2)] p-6 sm:p-8">
+                    <AlertDialogContent className="!fixed !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 z-50 w-[94vw] sm:w-[90vw] max-w-lg border border-amber-500/40 bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_80px_rgba(245,158,11,0.2)] p-6 sm:p-8">
                         <AlertDialogHeader>
-                            <div className="flex items-center gap-4 text-amber-500 mb-4">
-                                <div className="p-3 bg-amber-500/10 rounded-2xl border border-amber-500/40">
-                                    {isProcessing ? <Loader2 className="w-8 h-8 animate-spin" /> : <Undo2 className="w-8 h-8" />}
+                            <div className="flex items-center gap-4 text-amber-500 mb-3">
+                                <div className="p-3 bg-amber-500/10 rounded-2xl border border-amber-500/40 shrink-0">
+                                    {isProcessing ? <Loader2 className="w-7 h-7 animate-spin" /> : <Undo2 className="w-7 h-7" />}
                                 </div>
                                 <div className="text-left">
-                                    <AlertDialogTitle className="text-2xl sm:text-3xl font-black tracking-tight uppercase pr-4 leading-none">{t('revert_match_confirm_title')}</AlertDialogTitle>
-                                    <p className="text-[10px] font-black uppercase tracking-[0.25em] text-amber-500/70 mt-1.5">Protocol: Reset_Node_State</p>
+                                    <AlertDialogTitle className="text-xl sm:text-3xl font-black tracking-tight uppercase leading-none text-white">{t('revert_match_confirm_title')}</AlertDialogTitle>
+                                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-500/80 mt-1">Protocol: Reset_Node_State</p>
                                 </div>
                             </div>
-                            {revertingMatch && (<AlertDialogDescription className="text-sm font-bold text-white/60 uppercase tracking-wide border-l-2 border-amber-500/40 pl-4 py-1.5 leading-relaxed text-left">{t('revert_match_confirm_desc', { player1: revertingMatch.player1Id, player2: revertingMatch.player2Id })}</AlertDialogDescription>)}
+                            {revertingMatch && (<AlertDialogDescription className="text-xs sm:text-sm font-semibold text-white/65 border-l-2 border-amber-500/40 pl-3.5 py-1 leading-relaxed text-left">{t('revert_match_confirm_desc', { player1: revertingMatch.player1Id, player2: revertingMatch.player2Id })}</AlertDialogDescription>)}
                         </AlertDialogHeader>
-                        <AlertDialogFooter className="gap-3 mt-8">
-                            <AlertDialogCancel onClick={() => setRevertingMatch(null)} disabled={isProcessing} className="font-black uppercase tracking-[0.2em] rounded-xl h-12 border border-white/10 bg-white/5 text-white/50 hover:text-white transition-all">
+                        <AlertDialogFooter className="gap-2.5 mt-6">
+                            <AlertDialogCancel onClick={() => setRevertingMatch(null)} disabled={isProcessing} className="font-black uppercase tracking-[0.18em] text-xs rounded-2xl h-12 border border-white/10 bg-white/5 text-white/70 hover:text-white transition-all">
                                 {t('cancel')}
                             </AlertDialogCancel>
-                            <AlertDialogAction onClick={() => revertingMatch && handleRevertMatch(revertingMatch)} disabled={isProcessing} className="bg-amber-500 text-black hover:bg-amber-400 font-black uppercase tracking-[0.2em] rounded-xl h-12 shadow-lg shadow-amber-500/25">
+                            <AlertDialogAction onClick={() => revertingMatch && handleRevertMatch(revertingMatch)} disabled={isProcessing} className="bg-amber-500 text-black hover:bg-amber-400 font-black uppercase tracking-[0.18em] text-xs rounded-2xl h-12 shadow-lg shadow-amber-500/25">
                                 {t('revert_match_action')}
                             </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
 
-                <Dialog open={passwordPromptOpen} onOpenChange={passwordPromptOpen => setPasswordPromptOpen(passwordPromptOpen)}>
-                    <DialogContent
+                <ResponsiveModal open={passwordPromptOpen} onOpenChange={setPasswordPromptOpen}>
+                    <ResponsiveModalContent
                         onOpenAutoFocus={(e) => e.preventDefault()}
                         onCloseAutoFocus={(e) => e.preventDefault()}
-                        className="!fixed !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 z-50 w-[95vw] sm:w-[90vw] max-w-md border bg-black/95 backdrop-blur-3xl rounded-3xl p-6 sm:p-8 focus:outline-none focus-visible:outline-none"
+                        dialogClassName="!fixed !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 z-50 w-[95vw] sm:w-[90vw] max-w-md border bg-black/95 backdrop-blur-3xl rounded-3xl p-6 sm:p-8 focus:outline-none focus-visible:outline-none"
                         style={{
                             borderColor: `${theme.primaryHex}4D`,
-                            boxShadow: `0 0 100px ${theme.glowRgba}`
                         }}
                     >
-                        <DialogHeader className="space-y-4">
-                            <div className="flex items-center gap-4">
+                        <ResponsiveModalHeader className="space-y-3">
+                            <div className="flex items-center gap-3.5">
                                 <div
-                                    className="p-3 rounded-2xl border flex items-center justify-center"
+                                    className="p-2.5 sm:p-3 rounded-2xl border flex items-center justify-center shrink-0"
                                     style={{
                                         backgroundColor: `${theme.primaryHex}1A`,
                                         borderColor: `${theme.primaryHex}4D`,
                                         color: theme.primaryHex
                                     }}
                                 >
-                                    <KeyRound className="w-8 h-8" />
+                                    <KeyRound className="w-6 h-6 sm:w-8 sm:h-8" />
                                 </div>
                                 <div className="text-left">
-                                    <DialogTitle className="text-2xl sm:text-3xl font-black tracking-tight uppercase pr-4 leading-none text-white">{t('admin_auth')}</DialogTitle>
+                                    <ResponsiveModalTitle className="font-headline text-xl sm:text-3xl font-black tracking-tight uppercase leading-none text-white">{t('admin_auth')}</ResponsiveModalTitle>
                                     <p
-                                        className="text-[10px] font-black uppercase tracking-[0.25em] mt-1"
+                                        className="text-[10px] font-black uppercase tracking-[0.22em] mt-1"
                                         style={{ color: theme.primaryHex }}
                                     >
                                         Status: Restricted_Access
                                     </p>
                                 </div>
                             </div>
-                            <DialogDescription className="font-bold text-white/50 uppercase tracking-wider text-[11px] leading-relaxed text-left border-l-2 border-white/10 pl-3.5">{t('admin_auth_desc')}</DialogDescription>
-                        </DialogHeader>
-                        <div className="grid gap-6 py-6">
+                            <ResponsiveModalDescription className="font-semibold text-white/55 uppercase tracking-wider text-[11px] leading-relaxed text-left border-l-2 border-white/10 pl-3.5">{t('admin_auth_desc')}</ResponsiveModalDescription>
+                        </ResponsiveModalHeader>
+                        <div className="grid gap-5 py-4 sm:py-6">
                             <div className="space-y-2">
                                 <Label
-                                    htmlFor="password-input"
-                                    className="text-[10px] font-black uppercase tracking-[0.3em] ml-1"
+                                    htmlFor="fixtures-password-input"
+                                    className="text-[10px] font-black uppercase tracking-[0.25em] ml-1"
                                     style={{ color: theme.primaryHex }}
                                 >
                                     ENCRYPTED_KEY_TRANSMISSION
                                 </Label>
                                 <div className="relative group/input">
                                     <Input
-                                        id="password-input"
+                                        id="fixtures-password-input"
                                         type="password"
                                         value={passwordInput}
                                         onChange={(e) => setPasswordInput(e.target.value)}
-                                        className="h-14 bg-black/60 border-white/10 rounded-2xl focus:border-white/40 text-xl font-black tracking-[0.25em] px-5"
+                                        placeholder="••••••••"
+                                        className="h-13 sm:h-14 bg-black/60 border-white/15 rounded-2xl focus:border-white/40 text-xl font-black tracking-[0.25em] px-4"
                                         style={{ color: theme.primaryHex }}
                                         onKeyDown={(e) => e.key === 'Enter' && handlePasswordCheck()}
                                     />
                                 </div>
                             </div>
                         </div>
-                        <DialogFooter>
+                        <ResponsiveModalFooter>
                             <Button
                                 onClick={handlePasswordCheck}
-                                className="w-full h-14 font-black tracking-[0.25em] text-base uppercase rounded-2xl transition-all flex items-center justify-center gap-3"
+                                className="w-full h-12 sm:h-14 font-black tracking-[0.2em] text-xs sm:text-base uppercase rounded-2xl active:scale-[0.98] transition-all flex items-center justify-center gap-2.5"
                                 style={{
                                     backgroundColor: theme.primaryHex,
                                     color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
-                                    boxShadow: `0 0 30px ${theme.glowRgba}`
+                                    boxShadow: `0 0 25px ${theme.glowRgba}`
                                 }}
                             >
-                                <Scan className="w-5 h-5" />
-                                {t('unlock')}
+                                <Scan className="w-4 h-4 sm:w-5 sm:h-5" />
+                                {t('unlock_admin')}
                             </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
+                        </ResponsiveModalFooter>
+                    </ResponsiveModalContent>
+                </ResponsiveModal>
             </div>
         </div>
     );

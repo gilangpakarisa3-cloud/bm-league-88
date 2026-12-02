@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Swords, Trophy, User, Calendar as CalendarIcon, Clock, ChevronRight, Scan, CheckCircle2, Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { resolveLogo } from "@/lib/logo-utils";
+import { triggerHaptic } from "@/lib/haptics";
 import type { WithId, Team, Match } from "@/lib/types";
 import type { TISeasonTheme as SeasonDesignTheme } from "@/lib/season-theme";
 
@@ -58,11 +59,11 @@ export const MatchCard = ({
     return (
       <div className="flex flex-col gap-1 items-center group/proj w-full select-none">
         {/* Match Header Tag - TI Octagonal / Diamond Micro-Ornament */}
-        <div className="flex items-center justify-between w-full max-w-[320px] 2xl:max-w-[340px] px-1 font-mono">
+        <div className="flex items-center justify-between w-full xl:max-w-[320px] 2xl:max-w-[340px] px-1 font-mono">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="text-[9px] text-[#FBBF24] leading-none shrink-0 drop-shadow-[0_0_4px_#FBBF24]">◆</span>
             <span
-              className="text-[8px] font-black tracking-widest uppercase font-headline truncate"
+              className="text-[9px] xl:text-[8px] font-black tracking-widest uppercase font-headline truncate"
               style={{ color: primaryHex }}
             >
               {label}
@@ -70,7 +71,7 @@ export const MatchCard = ({
           </div>
           <Badge
             variant="outline"
-            className="h-3.5 text-[6.5px] py-0 px-1.5 font-black uppercase rounded-sm border shadow-sm"
+            className="h-4 xl:h-3.5 text-[8px] xl:text-[6.5px] py-0 px-1.5 font-black uppercase rounded-sm border shadow-sm"
             style={{
               borderColor: '#FBBF2466',
               color: '#FDE68A',
@@ -84,22 +85,25 @@ export const MatchCard = ({
 
         {/* TI10 Chamfered Outer Chassis Plate */}
         <div
-          className="w-full min-w-[195px] sm:min-w-[215px] max-w-[320px] 2xl:max-w-[340px] p-[1.5px] cursor-pointer transition-all duration-300 relative group-hover/proj:scale-[1.02]"
+          className="w-full xl:min-w-[195px] sm:min-w-[215px] xl:max-w-[320px] 2xl:max-w-[340px] p-[1.5px] cursor-pointer transition-all duration-200 ios-spring active:scale-[0.985] relative group-hover/proj:scale-[1.02]"
           style={{
             clipPath: CHAMFER_CLIP,
             background: `linear-gradient(135deg, #FBBF24 0%, ${primaryHex} 50%, #D97706 100%)`,
             filter: `drop-shadow(0 8px 20px rgba(0,0,0,0.85)) drop-shadow(0 0 12px ${primaryHex}26)`
           }}
-          onClick={() => handleCardClick({
-            ...p,
-            player1Id: p.p1.playerId || p.p1.id || 'TBD',
-            player2Id: p.p2.playerId || p.p2.id || 'TBD',
-            id: `proj-${bid}`,
-            isProjection: true,
-            round: label,
-            p1: { name: p1Name, playerId: p.p1.playerId || p.p1.id },
-            p2: { name: p2Name, playerId: p.p2.playerId || p.p2.id }
-          })}
+          onClick={() => {
+            triggerHaptic('selection');
+            handleCardClick({
+              ...p,
+              player1Id: p.p1.playerId || p.p1.id || 'TBD',
+              player2Id: p.p2.playerId || p.p2.id || 'TBD',
+              id: `proj-${bid}`,
+              isProjection: true,
+              round: label,
+              p1: { name: p1Name, playerId: p.p1.playerId || p.p1.id },
+              p2: { name: p2Name, playerId: p.p2.playerId || p.p2.id }
+            });
+          }}
         >
           {/* Inner Chamfered Dark Plate */}
           <div
@@ -167,12 +171,12 @@ export const MatchCard = ({
   if (!m) {
     return (
       <div className="flex flex-col gap-1 items-center group/calib w-full select-none">
-        <div className="flex items-center gap-1 w-full max-w-[320px] 2xl:max-w-[340px] px-1 font-mono">
+        <div className="flex items-center gap-1 w-full xl:max-w-[320px] 2xl:max-w-[340px] px-1 font-mono">
           <span className="text-[8px] text-white/30">◆</span>
-          <span className="text-[8px] font-black tracking-widest text-white/30 uppercase font-headline">{label}</span>
+          <span className="text-[9px] xl:text-[8px] font-black tracking-widest text-white/40 uppercase font-headline">{label}</span>
         </div>
         <div
-          className="w-full min-w-[195px] sm:min-w-[215px] max-w-[320px] 2xl:max-w-[340px] p-[1px] relative shadow-md"
+          className="w-full xl:min-w-[195px] sm:min-w-[215px] xl:max-w-[320px] 2xl:max-w-[340px] p-[1px] relative shadow-md"
           style={{
             clipPath: CHAMFER_CLIP,
             background: 'linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)'
@@ -201,7 +205,7 @@ export const MatchCard = ({
   return (
     <div className="flex flex-col gap-1 relative items-center group/match w-full select-none">
       {/* Match Header Tag - TI Octagonal / Diamond Micro-Ornament */}
-      <div className="flex items-center justify-between w-full max-w-[320px] 2xl:max-w-[340px] px-1 font-mono">
+      <div className="flex items-center justify-between w-full xl:max-w-[320px] 2xl:max-w-[340px] px-1 font-mono">
         <div className="flex items-center gap-1.5 min-w-0">
           <span
             className="text-[9px] leading-none shrink-0"
@@ -213,9 +217,9 @@ export const MatchCard = ({
             ◆
           </span>
           <span
-            className="text-[8px] font-black tracking-widest uppercase font-headline transition-colors truncate"
+            className="text-[9px] xl:text-[8px] font-black tracking-widest uppercase font-headline transition-colors truncate"
             style={{
-              color: m.isCompleted ? primaryHex : isBattleReady ? primaryHex : 'rgba(255,255,255,0.5)',
+              color: m.isCompleted ? primaryHex : isBattleReady ? primaryHex : 'rgba(255,255,255,0.55)',
               filter: isBattleReady ? `drop-shadow(0 0 8px ${primaryHex}99)` : undefined
             }}
           >
@@ -226,7 +230,7 @@ export const MatchCard = ({
         {m.isCompleted ? (
           <Badge
             variant="outline"
-            className="h-3.5 text-[7px] py-0 px-1.5 font-black uppercase rounded-sm border shadow-sm flex items-center gap-1"
+            className="h-4 xl:h-3.5 text-[8px] xl:text-[7px] py-0 px-1.5 font-black uppercase rounded-sm border shadow-sm flex items-center gap-1"
             style={{
               borderColor: '#FBBF2480',
               color: '#FDE68A',
@@ -249,16 +253,16 @@ export const MatchCard = ({
               <span className="animate-ping absolute inline-flex h-full w-full rounded-sm opacity-75" style={{ backgroundColor: '#FBBF24' }}></span>
               <span className="relative inline-flex rounded-sm h-1.5 w-1.5" style={{ backgroundColor: '#FBBF24' }}></span>
             </span>
-            <span className="text-[6.5px] font-black uppercase tracking-widest text-[#FDE68A]">LIVE BO3</span>
+            <span className="text-[8px] xl:text-[6.5px] font-black uppercase tracking-widest text-[#FDE68A]">LIVE BO3</span>
           </div>
         ) : (
-          <span className="text-[7px] font-mono text-white/40 uppercase">BO3</span>
+          <span className="text-[8px] xl:text-[7px] font-mono text-white/40 uppercase">BO3</span>
         )}
       </div>
 
       {/* TI10 Chamfered Outer Chassis Plate */}
       <div
-        className="w-full xl:min-w-[195px] sm:min-w-[215px] xl:max-w-[320px] 2xl:max-w-[340px] p-[1.5px] transition-all duration-300 cursor-pointer relative group-hover/match:scale-[1.02]"
+        className="w-full xl:min-w-[195px] sm:min-w-[215px] xl:max-w-[320px] 2xl:max-w-[340px] p-[1.5px] transition-all duration-200 ios-spring active:scale-[0.985] cursor-pointer relative group-hover/match:scale-[1.02]"
         style={{
           clipPath: CHAMFER_CLIP,
           background: m.isCompleted
@@ -272,7 +276,10 @@ export const MatchCard = ({
             ? `drop-shadow(0 10px 25px rgba(0,0,0,0.9)) drop-shadow(0 0 20px ${primaryHex}55)`
             : 'drop-shadow(0 8px 18px rgba(0,0,0,0.8))'
         }}
-        onClick={() => handleCardClick(m)}
+        onClick={() => {
+          triggerHaptic('selection');
+          handleCardClick(m);
+        }}
       >
         {/* Inner Chamfered Dark Plate */}
         <div

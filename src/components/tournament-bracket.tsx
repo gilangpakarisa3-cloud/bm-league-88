@@ -13,6 +13,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+} from "@/components/ui/responsive-modal";
+import { triggerHaptic } from "@/lib/haptics";
 import { Badge } from './ui/badge';
 
 const KnockoutShareDialog = dynamic(
@@ -437,402 +444,458 @@ export function TournamentBracket({ matches, playersById, teamsById, leagueTable
   const hasLbRound1 = Boolean(is12TeamHybrid || bracketData['playoff-m5'] || bracketData['playoff-m6'] || bracketData['playoff-m7'] || bracketData['playoff-m8']);
   const hasLbRound2 = Boolean(bracketData['playoff-m11'] || bracketData['playoff-m12']);
 
-  const [mobileRoundTab, setMobileRoundTab] = useState<string>('all');
-  const [mobileViewMode, setMobileViewMode] = useState<'stage' | 'canvas'>('stage');
-
-  const scrollToStage = (stage: string) => {
-    setMobileRoundTab(stage);
-    if (!scrollRef.current) return;
-    if (stage === 'all' || stage === 'qf' || stage === 'ub') {
-      scrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
-    } else if (stage === 'sf' || stage === 'lb') {
-      scrollRef.current.scrollTo({ left: Math.min(scrollRef.current.scrollWidth / 2, 450), behavior: 'smooth' });
-    } else if (stage === 'final' || stage === 'relegation') {
-      scrollRef.current.scrollTo({ left: scrollRef.current.scrollWidth, behavior: 'smooth' });
+  const mobileStages = useMemo(() => {
+    if (isSingleHybrid) {
+      return [
+        { id: 'qf', label: '8 Besar (QF)', accent: 'primary' as const },
+        { id: 'sf', label: 'Semifinal', accent: 'cyan' as const },
+        {
+          id: 'final',
+          label: divisionName ? `Final (${divisionName}) 🏆` : 'Grand Final 🏆',
+          accent: 'amber' as const,
+        },
+        { id: 'relegation', label: 'Klasemen Akhir', accent: 'rose' as const },
+      ];
     }
-  };
+
+    const stages: { id: string; label: string; accent: 'primary' | 'cyan' | 'amber' | 'rose' }[] =
+      [];
+    if (!isCoopHybrid) {
+      stages.push({ id: 'ub_qf', label: 'UB 8 Besar', accent: 'primary' });
+      stages.push({ id: 'ub_late', label: 'UB Semi & Final', accent: 'primary' });
+    } else {
+      stages.push({ id: 'ub_late', label: 'Upper Bracket', accent: 'primary' });
+    }
+
+    if (hasLbRound1 || hasLbRound2) {
+      stages.push({ id: 'lb_early', label: 'Lower R1–R2', accent: 'rose' });
+    }
+    stages.push({ id: 'lb_late', label: 'Lower R3–Final', accent: 'rose' });
+    stages.push({
+      id: 'final',
+      label: divisionName ? `Final (${divisionName}) 🏆` : 'Grand Final 🏆',
+      accent: 'amber',
+    });
+    stages.push({ id: 'relegation', label: 'Klasemen Akhir', accent: 'rose' });
+    return stages;
+  }, [isSingleHybrid, isCoopHybrid, hasLbRound1, hasLbRound2, divisionName]);
+
+  const [mobileRoundTab, setMobileRoundTab] = useState<string>(() => mobileStages[0]?.id || 'qf');
+  const [mobileViewMode, setMobileViewMode] = useState<'stage' | 'canvas'>('stage');
+  const stageTrackRef = useRef<HTMLDivElement>(null);
+  const pillScrollRef = useRef<HTMLDivElement>(null);
+  const isProgrammaticSnap = useRef(false);
+
+  useEffect(() => {
+    if (mobileStages.length > 0 && !mobileStages.some((s) => s.id === mobileRoundTab)) {
+      setMobileRoundTab(mobileStages[0].id);
+    }
+  }, [mobileStages, mobileRoundTab]);
+
+  const scrollToStage = useCallback(
+    (stageId: string) => {
+      triggerHaptic('selection');
+      setMobileRoundTab(stageId);
+      const idx = mobileStages.findIndex((s) => s.id === stageId);
+      if (idx >= 0 && stageTrackRef.current) {
+        isProgrammaticSnap.current = true;
+        const slideWidth = stageTrackRef.current.clientWidth;
+        stageTrackRef.current.scrollTo({
+          left: idx * slideWidth,
+          behavior: 'smooth',
+        });
+        setTimeout(() => {
+          isProgrammaticSnap.current = false;
+        }, 380);
+      }
+    },
+    [mobileStages]
+  );
+
+  const handleStageTrackScroll = useCallback(() => {
+    if (isProgrammaticSnap.current || !stageTrackRef.current) return;
+    const { scrollLeft: sLeft, clientWidth: cWidth } = stageTrackRef.current;
+    if (cWidth <= 0) return;
+    const activeIdx = Math.min(
+      mobileStages.length - 1,
+      Math.max(0, Math.round(sLeft / cWidth))
+    );
+    const targetStage = mobileStages[activeIdx];
+    if (targetStage && targetStage.id !== mobileRoundTab) {
+      setMobileRoundTab(targetStage.id);
+    }
+  }, [mobileStages, mobileRoundTab]);
 
   return (
     <div className="w-full relative">
-        <div className="absolute top-0 left-0 pointer-events-none opacity-[0.03] flex flex-col items-start pt-4 pl-10"><span className="text-[4rem] sm:text-[6rem] font-black leading-none">BM LEAGUE</span><span className="text-[1.5rem] sm:text-[2rem] font-black -mt-4 tracking-[0.8em]">EIGHTY EIGHT</span></div>
+        <div className="hidden sm:flex absolute top-0 left-0 pointer-events-none opacity-[0.03] flex-col items-start pt-4 pl-10"><span className="text-[4rem] sm:text-[6rem] font-black leading-none">BM LEAGUE</span><span className="text-[1.5rem] sm:text-[2rem] font-black -mt-4 tracking-[0.8em]">EIGHTY EIGHT</span></div>
         
         {(!matches || matches.filter(m => m.bracketId).length === 0) && rankedTable.length > 0 && (
-            <div className="mb-4 sm:mb-6 px-3 sm:px-8"><div className="relative overflow-hidden bg-amber-500/[0.03] border-2 border-amber-500/20 rounded-xl p-3 sm:p-4 backdrop-blur-sm animate-in fade-in slide-in-from-top-4 duration-700">
-                <div className="absolute top-0 left-0 w-1 h-full bg-amber-500 animate-pulse" /><div className="flex items-start gap-3 sm:gap-4"><div className="p-2 sm:p-2.5 rounded-lg bg-amber-500/10 text-amber-500 shadow-lg shrink-0"><Scan className="w-4 h-4 sm:w-5 sm:h-5" /></div><div className="flex-1">
-                    <div className="flex items-center gap-2 sm:gap-3 mb-1"><Badge className="bg-amber-500 text-black font-black uppercase text-[8.5px] sm:text-[9px]">Live Simulation v2.4</Badge></div><p className="text-[11px] sm:text-xs font-bold text-amber-200/90 leading-tight">Bagan ini adalah proyeksi dinamis berdasarkan peringkat grup saat ini. Jadwal final akan dikunci saat Admin memulai babak playoff.</p>
+            <div className="mb-3.5 sm:mb-6 px-2 sm:px-8"><div className="relative overflow-hidden bg-amber-500/[0.04] border border-amber-500/25 rounded-2xl p-3 sm:p-4 backdrop-blur-sm animate-in fade-in slide-in-from-top-4 duration-700">
+                <div className="absolute top-0 left-0 w-1 h-full bg-amber-500 animate-pulse" /><div className="flex items-start gap-2.5 sm:gap-4"><div className="p-2 rounded-xl bg-amber-500/15 text-amber-400 shadow-lg shrink-0"><Scan className="w-4 h-4 sm:w-5 sm:h-5" /></div><div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5"><Badge className="bg-amber-500 text-black font-black uppercase text-[9.5px]">Proyeksi Live</Badge></div><p className="text-xs font-semibold text-amber-100/85 leading-snug">Bagan ini adalah proyeksi dinamis berdasarkan peringkat grup saat ini.</p>
                 </div></div>
             </div></div>
         )}
 
-        {/* Adaptive Mobile Controls Bar (Visible on screens < xl) */}
-        <div className="xl:hidden px-1.5 sm:px-3 mb-2.5 sm:mb-4 flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-1.5 bg-black/80 backdrop-blur-2xl border border-white/10 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl shadow-xl">
-                <div className="flex items-center gap-1 bg-white/[0.05] p-0.5 sm:p-1 rounded-lg sm:rounded-xl border border-white/10">
+        {/* ============================================================ */}
+        {/* APPLE SPORTS MOBILE ROUND PILL SWITCHER & MODE BAR (< xl)    */}
+        {/* ============================================================ */}
+        <div className="xl:hidden px-1.5 sm:px-3 mb-3 sm:mb-4 flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2 liquid-glass-pill p-1.5 rounded-2xl">
+                <div className="flex items-center gap-1 bg-black/45 p-0.5 rounded-xl border border-white/10">
                     <button
                         type="button"
-                        onClick={() => setMobileViewMode('stage')}
+                        onClick={() => {
+                          triggerHaptic('selection');
+                          setMobileViewMode('stage');
+                        }}
+                        style={
+                          mobileViewMode === 'stage'
+                            ? {
+                                backgroundColor: theme.primaryHex,
+                                color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
+                              }
+                            : undefined
+                        }
                         className={cn(
-                            "flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[9px] sm:text-[10px] font-black uppercase tracking-wider transition-all duration-300 font-headline",
+                            "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10.5px] font-black uppercase tracking-wider transition-all duration-200 ios-spring active:scale-95 font-headline",
                             mobileViewMode === 'stage' 
-                                ? "bg-primary text-black shadow-[0_0_12px_rgba(204,253,1,0.5)]" 
+                                ? "shadow-sm" 
                                 : "text-white/60 hover:text-white"
                         )}
                     >
-                        <Layers className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                        <Layers className="w-3.5 h-3.5" />
                         <span>Per Babak</span>
                     </button>
                     <button
                         type="button"
-                        onClick={() => setMobileViewMode('canvas')}
+                        onClick={() => {
+                          triggerHaptic('selection');
+                          setMobileViewMode('canvas');
+                        }}
+                        style={
+                          mobileViewMode === 'canvas'
+                            ? {
+                                backgroundColor: theme.primaryHex,
+                                color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
+                              }
+                            : undefined
+                        }
                         className={cn(
-                            "flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[9px] sm:text-[10px] font-black uppercase tracking-wider transition-all duration-300 font-headline",
+                            "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10.5px] font-black uppercase tracking-wider transition-all duration-200 ios-spring active:scale-95 font-headline",
                             mobileViewMode === 'canvas' 
-                                ? "bg-primary text-black shadow-[0_0_12px_rgba(204,253,1,0.5)]" 
+                                ? "shadow-sm" 
                                 : "text-white/60 hover:text-white"
                         )}
                     >
-                        <Scan className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                        <span>Bagan Utuh</span>
+                        <Scan className="w-3.5 h-3.5" />
+                        <span>Peta Penuh</span>
                     </button>
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                    <Button
-                        type="button"
-                        onClick={() => setIsShareDialogOpen(true)}
-                        className="h-6 sm:h-7 px-2 sm:px-2.5 rounded-md sm:rounded-lg text-[8.5px] sm:text-[9px] font-black uppercase tracking-wider flex items-center gap-1 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black border border-amber-300/60 shadow-sm active:scale-95 transition-all"
-                    >
-                        <Share2 className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                        <span>Share Bagan</span>
-                    </Button>
-                    <span className="text-[9px] font-mono font-bold text-white/40 uppercase tracking-widest hidden sm:inline-block pr-2">
-                        {mobileViewMode === 'stage' ? 'Adaptive Mobile Flow' : 'Swipe Canvas'}
-                    </span>
-                </div>
+                <Button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      setIsShareDialogOpen(true);
+                    }}
+                    className="h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black border border-amber-300/60 shadow-sm active:scale-95 transition-all"
+                >
+                    <Share2 className="w-3 h-3" />
+                    <span>Share</span>
+                </Button>
             </div>
 
-            {/* Quick Round Navigation Filter (Stage Mode) */}
+            {/* Horizontal Round Pill Scroller (Synchronized with Snap Stage Track) */}
             {mobileViewMode === 'stage' && (
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-                    {isSingleHybrid ? (
-                        <>
-                            <button
-                                type="button"
-                                onClick={() => scrollToStage('all')}
-                                className={cn(
-                                    "shrink-0 px-3 py-1 rounded-full text-[9px] font-black uppercase  tracking-wider border transition-all",
-                                    mobileRoundTab === 'all' 
-                                        ? "bg-white/20 text-white border-white/40 shadow-sm" 
-                                        : "bg-black/50 text-white/50 border-white/10 hover:border-white/20"
-                                )}
-                            >
-                                Semua
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => scrollToStage('qf')}
-                                className={cn(
-                                    "shrink-0 px-3 py-1 rounded-full text-[9px] font-black uppercase  tracking-wider border transition-all",
-                                    mobileRoundTab === 'qf' 
-                                        ? "bg-primary text-black border-primary shadow-[0_0_10px_rgba(204,253,1,0.5)]" 
-                                        : "bg-black/50 text-white/60 border-white/10 hover:border-white/20"
-                                )}
-                            >
-                                8 Besar (QF)
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => scrollToStage('sf')}
-                                className={cn(
-                                    "shrink-0 px-3 py-1 rounded-full text-[9px] font-black uppercase  tracking-wider border transition-all",
-                                    mobileRoundTab === 'sf' 
-                                        ? "bg-cyan-500 text-black border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.5)]" 
-                                        : "bg-black/50 text-white/60 border-white/10 hover:border-white/20"
-                                )}
-                            >
-                                Semifinal
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => scrollToStage('final')}
-                                className={cn(
-                                    "shrink-0 px-3 py-1 rounded-full text-[9px] font-black uppercase  tracking-wider border transition-all",
-                                    mobileRoundTab === 'final' 
-                                        ? "bg-amber-400 text-black border-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.6)]" 
-                                        : "bg-black/50 text-white/60 border-white/10 hover:border-white/20"
-                                )}
-                            >
-                                {divisionName ? `Final (${divisionName}) 🏆` : "Grand Final 🏆"}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => scrollToStage('relegation')}
-                                className={cn(
-                                    "shrink-0 px-3 py-1 rounded-full text-[9px] font-black uppercase  tracking-wider border transition-all flex items-center gap-1",
-                                    mobileRoundTab === 'relegation' 
-                                        ? "bg-rose-500 text-white border-rose-400 shadow-[0_0_10px_rgba(244,63,94,0.6)]" 
-                                        : "bg-black/50 text-rose-300/80 border-rose-500/20 hover:border-rose-500/40"
-                                )}
-                            >
-                                <AlertTriangle className="w-2.5 h-2.5" />
-                                <span>Degradasi</span>
-                            </button>
-                        </>
-                    ) : (
-                        <>
-                            <button
-                                type="button"
-                                onClick={() => scrollToStage('all')}
-                                className={cn(
-                                    "shrink-0 px-3 py-1 rounded-full text-[9px] font-black uppercase  tracking-wider border transition-all",
-                                    mobileRoundTab === 'all' 
-                                        ? "bg-white/20 text-white border-white/40 shadow-sm" 
-                                        : "bg-black/50 text-white/50 border-white/10 hover:border-white/20"
-                                )}
-                            >
-                                Semua
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => scrollToStage('ub')}
-                                className={cn(
-                                    "shrink-0 px-3 py-1 rounded-full text-[9px] font-black uppercase  tracking-wider border transition-all",
-                                    mobileRoundTab === 'ub' 
-                                        ? "bg-primary text-black border-primary shadow-[0_0_10px_rgba(204,253,1,0.5)]" 
-                                        : "bg-black/50 text-white/60 border-white/10 hover:border-white/20"
-                                )}
-                            >
-                                Upper Bracket
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => scrollToStage('lb')}
-                                className={cn(
-                                    "shrink-0 px-3 py-1 rounded-full text-[9px] font-black uppercase  tracking-wider border transition-all",
-                                    mobileRoundTab === 'lb' 
-                                        ? "bg-rose-500 text-white border-rose-400 shadow-[0_0_10px_rgba(244,63,94,0.5)]" 
-                                        : "bg-black/50 text-white/60 border-white/10 hover:border-white/20"
-                                )}
-                            >
-                                Lower Bracket
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => scrollToStage('final')}
-                                className={cn(
-                                    "shrink-0 px-3 py-1 rounded-full text-[9px] font-black uppercase  tracking-wider border transition-all",
-                                    mobileRoundTab === 'final' 
-                                        ? "bg-amber-400 text-black border-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.6)]" 
-                                        : "bg-black/50 text-white/60 border-white/10 hover:border-white/20"
-                                )}
-                            >
-                                {divisionName ? `Final (${divisionName}) 🏆` : "Grand Final 🏆"}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => scrollToStage('relegation')}
-                                className={cn(
-                                    "shrink-0 px-3 py-1 rounded-full text-[9px] font-black uppercase  tracking-wider border transition-all flex items-center gap-1",
-                                    mobileRoundTab === 'relegation' 
-                                        ? "bg-rose-500 text-white border-rose-400 shadow-[0_0_10px_rgba(244,63,94,0.6)]" 
-                                        : "bg-black/50 text-rose-300/80 border-rose-500/20 hover:border-rose-500/40"
-                                )}
-                            >
-                                <AlertTriangle className="w-2.5 h-2.5" />
-                                <span>Degradasi</span>
-                            </button>
-                        </>
-                    )}
+                <div
+                  ref={pillScrollRef}
+                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
+                >
+                  {mobileStages.map((stg, idx) => {
+                    const isActive = mobileRoundTab === stg.id;
+                    return (
+                      <button
+                        key={stg.id}
+                        type="button"
+                        onClick={() => scrollToStage(stg.id)}
+                        style={
+                          isActive && stg.accent === 'primary'
+                            ? {
+                                backgroundColor: theme.primaryHex,
+                                color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
+                                borderColor: theme.primaryHex,
+                                boxShadow: `0 0 14px ${theme.glowRgba}`,
+                              }
+                            : undefined
+                        }
+                        className={cn(
+                          'shrink-0 h-9 px-3.5 rounded-full text-[11px] font-bold uppercase tracking-wider border transition-all duration-200 ios-spring active:scale-95 flex items-center gap-1.5',
+                          isActive
+                            ? stg.accent === 'cyan'
+                              ? 'bg-cyan-400 text-black border-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.45)]'
+                              : stg.accent === 'amber'
+                              ? 'bg-amber-400 text-black border-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.5)]'
+                              : stg.accent === 'rose'
+                              ? 'bg-rose-500 text-white border-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.45)]'
+                              : ''
+                            : 'bg-white/[0.05] text-white/65 border-white/10 hover:text-white'
+                        )}
+                      >
+                        <span className="text-[9.5px] font-mono opacity-60">{idx + 1}.</span>
+                        <span>{stg.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
             )}
         </div>
 
-        {/* Adaptive Stacked Mobile Cards (Visible on mobile when mobileViewMode === 'stage') */}
+        {/* ============================================================ */}
+        {/* HORIZONTAL SNAP STAGE TRACK (Swipeable One-Thumb Stages)     */}
+        {/* ============================================================ */}
         {mobileViewMode === 'stage' && (
-            <div className="xl:hidden px-3 space-y-4 pb-8 animate-in fade-in duration-500">
-                {isSingleHybrid ? (
-                    <>
-                        {/* Mobile Section: Quarterfinals (8 Besar) */}
-                        {(mobileRoundTab === 'all' || mobileRoundTab === 'qf') && (
-                            <div className={cn("p-4 sm:p-5 rounded-2xl sm:rounded-3xl border bg-black/85 backdrop-blur-2xl relative overflow-hidden shadow-2xl", theme.primaryBorder)}>
-                                <div className={cn("absolute top-0 left-0 right-0 h-[2px]", theme.topTracer)} />
-                                <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
-                                    <div className="flex items-center gap-2">
-                                        <div className={cn("h-4 w-1 rounded-full shadow-[0_0_10px_rgba(204,253,1,0.8)]", theme.laserConduit)} />
-                                        <h4 className="text-xs sm:text-sm font-black tracking-wider text-white uppercase font-headline">
-                                            8 BESAR (QUARTERFINALS)
-                                        </h4>
-                                    </div>
-                                    <Badge className="bg-primary/10 border border-primary/40 text-primary text-[8px] font-black uppercase">
-                                        BO3 • GUGUR
-                                    </Badge>
-                                </div>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <MatchCard bid="playoff-m1" label={season?.type === 'Hybrid' ? "QF 1 (A1 vs B4)" : "QF 1 (#1 vs #8)"} bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                    <MatchCard bid="playoff-m2" label={season?.type === 'Hybrid' ? "QF 2 (B2 vs A3)" : "QF 2 (#4 vs #5)"} bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                    <MatchCard bid="playoff-m3" label={season?.type === 'Hybrid' ? "QF 3 (B1 vs A4)" : "QF 3 (#2 vs #7)"} bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                    <MatchCard bid="playoff-m4" label={season?.type === 'Hybrid' ? "QF 4 (A2 vs B3)" : "QF 4 (#3 vs #6)"} bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                </div>
+            <div className="xl:hidden pb-6">
+              <div
+                ref={stageTrackRef}
+                onScroll={handleStageTrackScroll}
+                className="flex w-full overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth"
+              >
+                {mobileStages.map((stg, idx) => {
+                  const nextStage = mobileStages[idx + 1];
+
+                  return (
+                    <div
+                      key={stg.id}
+                      className="w-full shrink-0 snap-center snap-always px-1.5 sm:px-3"
+                    >
+                      {stg.id === 'qf' && (
+                        <div className={cn("p-4 sm:p-5 rounded-[24px] border bg-[#070b14]/92 backdrop-blur-2xl relative overflow-hidden shadow-2xl", theme.primaryBorder)}>
+                          <div className={cn("absolute top-0 left-4 right-4 h-[2px]", theme.topTracer)} />
+                          <div className="flex items-center justify-between pb-3 mb-3.5 border-b border-white/10">
+                            <div className="flex items-center gap-2">
+                              <div className={cn("h-4 w-1 rounded-full", theme.laserConduit)} />
+                              <h4 className="text-sm font-black tracking-wider text-white uppercase font-headline">
+                                8 BESAR (QUARTERFINALS)
+                              </h4>
                             </div>
-                        )}
+                            <Badge className="bg-primary/10 border border-primary/40 text-primary text-[9.5px] font-black uppercase">
+                              BO3 • GUGUR
+                            </Badge>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <MatchCard bid="playoff-m1" label={season?.type === 'Hybrid' ? "QF 1 (A1 vs B4)" : "QF 1 (#1 vs #8)"} bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                            <MatchCard bid="playoff-m2" label={season?.type === 'Hybrid' ? "QF 2 (B2 vs A3)" : "QF 2 (#4 vs #5)"} bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                            <MatchCard bid="playoff-m3" label={season?.type === 'Hybrid' ? "QF 3 (B1 vs A4)" : "QF 3 (#2 vs #7)"} bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                            <MatchCard bid="playoff-m4" label={season?.type === 'Hybrid' ? "QF 4 (A2 vs B3)" : "QF 4 (#3 vs #6)"} bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                          </div>
+                        </div>
+                      )}
 
-                        {/* Mobile Section: Semifinals */}
-                        {(mobileRoundTab === 'all' || mobileRoundTab === 'sf') && (
-                            <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-cyan-500/30 bg-black/85 backdrop-blur-2xl relative overflow-hidden shadow-2xl">
-                                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
-                                <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-4 w-1 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.8)]" />
-                                        <h4 className="text-xs sm:text-sm font-black tracking-wider text-white uppercase font-headline">
-                                            SEMIFINALS
-                                        </h4>
-                                    </div>
-                                    <Badge className="bg-cyan-500/10 border border-cyan-500/40 text-cyan-400 text-[8px] font-black uppercase">
-                                        STAGE 02
-                                    </Badge>
-                                </div>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <MatchCard bid="playoff-sf1" label="SEMIFINAL 1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                    <MatchCard bid="playoff-sf2" label="SEMIFINAL 2" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                </div>
+                      {stg.id === 'sf' && (
+                        <div className="p-4 sm:p-5 rounded-[24px] border border-cyan-500/35 bg-[#070b14]/92 backdrop-blur-2xl relative overflow-hidden shadow-2xl">
+                          <div className="absolute top-0 left-4 right-4 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
+                          <div className="flex items-center justify-between pb-3 mb-3.5 border-b border-white/10">
+                            <div className="flex items-center gap-2">
+                              <div className="h-4 w-1 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.8)]" />
+                              <h4 className="text-sm font-black tracking-wider text-white uppercase font-headline">
+                                SEMIFINALS
+                              </h4>
                             </div>
-                        )}
+                            <Badge className="bg-cyan-500/10 border border-cyan-500/40 text-cyan-300 text-[9.5px] font-black uppercase">
+                              MENUJU FINAL
+                            </Badge>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <MatchCard bid="playoff-sf1" label="SEMIFINAL 1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                            <MatchCard bid="playoff-sf2" label="SEMIFINAL 2" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                          </div>
+                        </div>
+                      )}
 
-                        {/* Mobile Section: Grand Final Podium */}
-                        {(mobileRoundTab === 'all' || mobileRoundTab === 'final') && (
-                            <GrandFinalPodium
-                                bid={bracketData['playoff-final'] ? 'playoff-final' : (bracketData['playoff-m18'] ? 'playoff-m18' : 'playoff-final')}
-                                label={divisionName ? `CHAMPIONSHIP BATTLE • ${divisionName.toUpperCase()}` : "CHAMPIONSHIP BATTLE"}
-                                bracketData={bracketData}
-                                projections={projections}
-                                handleCardClick={handleCardClick}
-                                teamsById={teamsById}
-                                seriesLabel={theme.seriesBadge}
-                                season={season}
-                                divisionName={divisionName}
-                            />
-                        )}
-
-                        {/* Mobile Section: Relegation & Placement Radar */}
-                        {(mobileRoundTab === 'all' || mobileRoundTab === 'relegation') && (
-                            <RelegationPlacementRadar
-                                rankedTable={rankedTable}
-                                season={season}
-                                teamsById={teamsById}
-                                playersById={playersById}
-                                theme={theme}
-                                isSingleHybrid={isSingleHybrid}
-                                matches={matches}
-                            />
-                        )}
-                    </>
-                ) : (
-                    <>
-                        {/* Double Elimination Mobile: Upper Bracket */}
-                        {(mobileRoundTab === 'all' || mobileRoundTab === 'ub') && (
-                            <div className={cn("p-4 sm:p-5 rounded-2xl sm:rounded-3xl border bg-black/85 backdrop-blur-2xl relative overflow-hidden shadow-2xl", theme.primaryBorder)}>
-                                <div className={cn("absolute top-0 left-0 right-0 h-[2px]", theme.topTracer)} />
-                                <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
-                                    <div className="flex items-center gap-2">
-                                        <div className={cn("h-4 w-1 rounded-full shadow-[0_0_10px_rgba(204,253,1,0.8)]", theme.laserConduit)} />
-                                        <h4 className={cn("text-xs sm:text-sm font-black tracking-wider uppercase  font-headline", theme.primaryText)}>
-                                            UPPER BRACKET
-                                        </h4>
-                                    </div>
-                                    <Badge className={cn("text-[7.5px] font-black uppercase tracking-widest px-2 py-0.2 rounded-full shadow-sm", theme.badgeClass)}>
-                                        {theme.seasonBadge}
-                                    </Badge>
-                                </div>
-                                <div className="space-y-3">
-                                    {!isCoopHybrid && (
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                            <MatchCard bid="playoff-m1" label="UB QF 1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                            <MatchCard bid="playoff-m2" label="UB QF 2" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                            <MatchCard bid="playoff-m3" label="UB QF 3" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                            <MatchCard bid="playoff-m4" label="UB QF 4" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                        </div>
-                                    )}
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                                        <MatchCard bid="playoff-m9" label="UB SEMI 1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                        <MatchCard bid="playoff-m10" label="UB SEMI 2" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                    </div>
-                                    <div className="pt-1">
-                                        <MatchCard bid="playoff-m15" label="UPPER FINAL" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
-                                    </div>
-                                </div>
+                      {stg.id === 'ub_qf' && (
+                        <div className={cn("p-4 sm:p-5 rounded-[24px] border bg-[#070b14]/92 backdrop-blur-2xl relative overflow-hidden shadow-2xl", theme.primaryBorder)}>
+                          <div className={cn("absolute top-0 left-4 right-4 h-[2px]", theme.topTracer)} />
+                          <div className="flex items-center justify-between pb-3 mb-3.5 border-b border-white/10">
+                            <div className="flex items-center gap-2">
+                              <div className={cn("h-4 w-1 rounded-full", theme.laserConduit)} />
+                              <h4 className={cn("text-sm font-black tracking-wider uppercase font-headline", theme.primaryText)}>
+                                UPPER BRACKET • 8 BESAR
+                              </h4>
                             </div>
-                        )}
+                            <Badge className={cn("text-[9.5px] font-black uppercase tracking-wider px-2.5 rounded-full", theme.badgeClass)}>
+                              BO3
+                            </Badge>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <MatchCard bid="playoff-m1" label="UB QF 1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                            <MatchCard bid="playoff-m2" label="UB QF 2" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                            <MatchCard bid="playoff-m3" label="UB QF 3" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                            <MatchCard bid="playoff-m4" label="UB QF 4" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                          </div>
+                        </div>
+                      )}
 
-                        {/* Double Elimination Mobile: Lower Bracket */}
-                        {(mobileRoundTab === 'all' || mobileRoundTab === 'lb') && (
-                            <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-rose-500/30 bg-black/85 backdrop-blur-2xl relative overflow-hidden shadow-2xl">
-                                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-rose-500 to-transparent" />
-                                <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-4 w-1 rounded-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.8)]" />
-                                        <h4 className="text-xs sm:text-sm font-black tracking-wider text-rose-400 uppercase font-headline">
-                                            LOWER BRACKET
-                                        </h4>
-                                    </div>
-                                    <Badge className="bg-rose-500/20 text-rose-400 border border-rose-500/40 text-[7.5px] font-black uppercase">
-                                        SUDDEN DEATH
-                                    </Badge>
-                                </div>
-                                <div className="space-y-3">
-                                    {hasLbRound1 && (
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                            <MatchCard bid="playoff-m5" label="LB R1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
-                                            <MatchCard bid="playoff-m6" label="LB R1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
-                                            <MatchCard bid="playoff-m7" label="LB R1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
-                                            <MatchCard bid="playoff-m8" label="LB R1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
-                                        </div>
-                                    )}
-                                    {hasLbRound2 && (
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                                            <MatchCard bid="playoff-m11" label="LB R2" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
-                                            <MatchCard bid="playoff-m12" label="LB R2" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
-                                        </div>
-                                    )}
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                                        <MatchCard bid="playoff-m13" label="LB R3" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
-                                        <MatchCard bid="playoff-m14" label="LB R3" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
-                                    </div>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                                        <MatchCard bid="playoff-m16" label="LB SEMI" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
-                                        <MatchCard bid="playoff-m17" label="LOWER FINAL" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
-                                    </div>
-                                </div>
+                      {stg.id === 'ub_late' && (
+                        <div className={cn("p-4 sm:p-5 rounded-[24px] border bg-[#070b14]/92 backdrop-blur-2xl relative overflow-hidden shadow-2xl", theme.primaryBorder)}>
+                          <div className={cn("absolute top-0 left-4 right-4 h-[2px]", theme.topTracer)} />
+                          <div className="flex items-center justify-between pb-3 mb-3.5 border-b border-white/10">
+                            <div className="flex items-center gap-2">
+                              <div className={cn("h-4 w-1 rounded-full", theme.laserConduit)} />
+                              <h4 className={cn("text-sm font-black tracking-wider uppercase font-headline", theme.primaryText)}>
+                                {isCoopHybrid ? 'UPPER BRACKET' : 'UPPER SEMI & FINAL'}
+                              </h4>
                             </div>
-                        )}
+                            <Badge className={cn("text-[9.5px] font-black uppercase tracking-wider px-2.5 rounded-full", theme.badgeClass)}>
+                              UPPER PATH
+                            </Badge>
+                          </div>
+                          <div className="space-y-3.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <MatchCard bid="playoff-m9" label="UB SEMI 1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                              <MatchCard bid="playoff-m10" label="UB SEMI 2" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                            </div>
+                            <div className="pt-2 border-t border-white/10">
+                              <MatchCard bid="playoff-m15" label="UPPER FINAL (MENUJU GRAND FINAL)" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} />
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
-                        {/* Double Elimination Mobile: Grand Final Podium */}
-                        {(mobileRoundTab === 'all' || mobileRoundTab === 'final') && (
-                            <GrandFinalPodium
-                                bid="playoff-m18"
-                                label={divisionName ? `THE ULTIMATE BATTLE • ${divisionName.toUpperCase()}` : "THE ULTIMATE BATTLE"}
-                                bracketData={bracketData}
-                                projections={projections}
-                                handleCardClick={handleCardClick}
-                                teamsById={teamsById}
-                                seriesLabel={theme.seriesBadge}
-                                season={season}
-                                divisionName={divisionName}
-                            />
-                        )}
+                      {stg.id === 'lb_early' && (
+                        <div className="p-4 sm:p-5 rounded-[24px] border border-rose-500/35 bg-[#070b14]/92 backdrop-blur-2xl relative overflow-hidden shadow-2xl">
+                          <div className="absolute top-0 left-4 right-4 h-[2px] bg-gradient-to-r from-transparent via-rose-500 to-transparent" />
+                          <div className="flex items-center justify-between pb-3 mb-3.5 border-b border-white/10">
+                            <div className="flex items-center gap-2">
+                              <div className="h-4 w-1 rounded-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.8)]" />
+                              <h4 className="text-sm font-black tracking-wider text-rose-400 uppercase font-headline">
+                                LOWER BRACKET • R1 &amp; R2
+                              </h4>
+                            </div>
+                            <Badge className="bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9.5px] font-black uppercase">
+                              ELIMINASI
+                            </Badge>
+                          </div>
+                          <div className="space-y-3.5">
+                            {hasLbRound1 && (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <MatchCard bid="playoff-m5" label="LB ROUND 1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
+                                <MatchCard bid="playoff-m6" label="LB ROUND 1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
+                                <MatchCard bid="playoff-m7" label="LB ROUND 1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
+                                <MatchCard bid="playoff-m8" label="LB ROUND 1" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
+                              </div>
+                            )}
+                            {hasLbRound2 && (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                                <MatchCard bid="playoff-m11" label="LB ROUND 2" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
+                                <MatchCard bid="playoff-m12" label="LB ROUND 2" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
 
-                        {/* Double Elimination Mobile: Relegation & Placement Radar */}
-                        {(mobileRoundTab === 'all' || mobileRoundTab === 'relegation') && (
-                            <RelegationPlacementRadar
-                                rankedTable={rankedTable}
-                                season={season}
-                                teamsById={teamsById}
-                                playersById={playersById}
-                                theme={theme}
-                                isSingleHybrid={false}
+                      {stg.id === 'lb_late' && (
+                        <div className="p-4 sm:p-5 rounded-[24px] border border-rose-500/35 bg-[#070b14]/92 backdrop-blur-2xl relative overflow-hidden shadow-2xl">
+                          <div className="absolute top-0 left-4 right-4 h-[2px] bg-gradient-to-r from-transparent via-rose-500 to-transparent" />
+                          <div className="flex items-center justify-between pb-3 mb-3.5 border-b border-white/10">
+                            <div className="flex items-center gap-2">
+                              <div className="h-4 w-1 rounded-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.8)]" />
+                              <h4 className="text-sm font-black tracking-wider text-rose-400 uppercase font-headline">
+                                LOWER BRACKET • R3 s/d FINAL
+                              </h4>
+                            </div>
+                            <Badge className="bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9.5px] font-black uppercase">
+                              SUDDEN DEATH
+                            </Badge>
+                          </div>
+                          <div className="space-y-3.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <MatchCard bid="playoff-m13" label="LB ROUND 3" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
+                              <MatchCard bid="playoff-m14" label="LB ROUND 3" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                              <MatchCard bid="playoff-m16" label="LB SEMIFINAL" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
+                              <MatchCard bid="playoff-m17" label="LOWER FINAL" bracketData={bracketData} projections={projections} handleCardClick={handleCardClick} teamsById={teamsById} theme={theme} isLower={true} />
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {stg.id === 'final' && (
+                        <GrandFinalPodium
+                          bid={
+                            isSingleHybrid
+                              ? bracketData['playoff-final']
+                                ? 'playoff-final'
+                                : bracketData['playoff-m18']
+                                ? 'playoff-m18'
+                                : 'playoff-final'
+                              : 'playoff-m18'
+                          }
+                          label={
+                            divisionName
+                              ? `CHAMPIONSHIP BATTLE • ${divisionName.toUpperCase()}`
+                              : 'CHAMPIONSHIP BATTLE'
+                          }
+                          bracketData={bracketData}
+                          projections={projections}
+                          handleCardClick={handleCardClick}
+                          teamsById={teamsById}
+                          seriesLabel={theme.seriesBadge}
+                          season={season}
+                          divisionName={divisionName}
+                        />
+                      )}
+
+                      {stg.id === 'relegation' && (
+                        <RelegationPlacementRadar
+                          rankedTable={rankedTable}
+                          season={season}
+                          teamsById={teamsById}
+                          playersById={playersById}
+                          theme={theme}
+                          isSingleHybrid={isSingleHybrid}
+                          matches={matches}
+                        />
+                      )}
+
+                      {/* Next Stage Progression Footer Prompt */}
+                      <div className="mt-3 flex items-center justify-between px-2">
+                        <div className="flex items-center gap-1.5">
+                          {mobileStages.map((dot, dotIdx) => (
+                            <button
+                              key={dot.id}
+                              type="button"
+                              onClick={() => scrollToStage(dot.id)}
+                              aria-label={`Ke babak ${dot.label}`}
+                              className={cn(
+                                'h-1.5 rounded-full transition-all duration-300',
+                                dotIdx === idx ? 'w-6 bg-white' : 'w-1.5 bg-white/25'
+                              )}
+                              style={
+                                dotIdx === idx ? { backgroundColor: theme.primaryHex } : undefined
+                              }
                             />
+                          ))}
+                        </div>
+
+                        {nextStage && (
+                          <button
+                            type="button"
+                            onClick={() => scrollToStage(nextStage.id)}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-white/65 hover:text-white active:scale-95 transition-all"
+                          >
+                            <span>Lanjut: {nextStage.label}</span>
+                            <ChevronRight className="w-3.5 h-3.5" style={{ color: theme.primaryHex }} />
+                          </button>
                         )}
-                    </>
-                )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
         )}
 
@@ -1437,27 +1500,27 @@ export function TournamentBracket({ matches, playersById, teamsById, leagueTable
             )}
         </div>
 
-        <Dialog open={!!selectedMatch} onOpenChange={(o) => !o && setSelectedMatch(null)}>
-            <DialogContent 
+        <ResponsiveModal open={!!selectedMatch} onOpenChange={(o) => !o && setSelectedMatch(null)}>
+            <ResponsiveModalContent 
                 onOpenAutoFocus={(e) => e.preventDefault()}
                 onCloseAutoFocus={(e) => e.preventDefault()}
-                className="!fixed !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 z-50 w-[95vw] sm:w-[88vw] max-w-3xl max-h-[88vh] flex flex-col border p-0 overflow-hidden bg-black/95 backdrop-blur-3xl rounded-[2rem] shadow-[0_25px_80px_rgba(0,0,0,0.95)] focus:outline-none focus-visible:outline-none [&>button:last-child]:top-3.5 [&>button:last-child]:right-3.5 [&>button:last-child]:h-8 [&>button:last-child]:w-8 [&>button:last-child]:rounded-full [&>button:last-child]:bg-white/10 [&>button:last-child]:border [&>button:last-child]:border-white/20 [&>button:last-child]:text-white [&>button:last-child]:hover:bg-white [&>button:last-child]:hover:text-black [&>button:last-child]:transition-all [&>button:last-child]:z-50 [&>button:last-child]:flex [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:opacity-100"
+                sheetClassName="max-h-[90dvh] px-4"
+                dialogClassName="!fixed !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 z-50 w-[95vw] sm:w-[88vw] max-w-3xl max-h-[88vh] flex flex-col border p-0 overflow-hidden bg-black/95 backdrop-blur-3xl rounded-[2rem] shadow-[0_25px_80px_rgba(0,0,0,0.95)] focus:outline-none focus-visible:outline-none"
                 style={{
                     borderColor: `${theme.primaryHex}40`,
-                    boxShadow: `0 25px 80px rgba(0,0,0,0.95), 0 0 35px ${theme.primaryHex}26`
                 }}
             >
                 {/* Top Racing Tracer */}
                 <div 
-                    className="absolute top-0 left-0 right-0 h-[2px] z-20" 
+                    className="hidden md:block absolute top-0 left-0 right-0 h-[2px] z-20" 
                     style={{
                         background: `linear-gradient(to right, transparent, ${theme.primaryHex}, transparent)`,
                         boxShadow: `0 0 16px ${theme.primaryHex}`
                     }}
                 />
                 
-                <ScrollArea className="max-h-[88vh] scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
-                    <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-5 relative">
+                <div className="md:max-h-[88vh] md:overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
+                    <div className="py-2 sm:p-6 space-y-4 sm:space-y-5 relative">
                         <div 
                             className="absolute inset-0 pointer-events-none opacity-25"
                             style={{
@@ -1467,8 +1530,8 @@ export function TournamentBracket({ matches, playersById, teamsById, leagueTable
                         />
 
                         {/* Compact Header Bar */}
-                        <DialogHeader className="p-3.5 sm:p-4.5 bg-gradient-to-b from-white/[0.05] via-white/[0.02] to-transparent border-b border-white/10 relative z-10 rounded-t-[2rem] -mx-3.5 -mt-3.5 sm:-mx-6 sm:-mt-6 mb-1">
-                            <div className="flex items-center gap-3 justify-center sm:justify-start">
+                        <ResponsiveModalHeader className="pb-3 sm:p-4.5 md:bg-gradient-to-b md:from-white/[0.05] md:via-white/[0.02] md:to-transparent border-b border-white/10 relative z-10 md:rounded-t-[2rem] md:-mx-6 md:-mt-6 mb-1">
+                            <div className="flex items-center gap-3 justify-start">
                                 <div 
                                     className="p-2 border rounded-xl shadow-md shrink-0 flex items-center justify-center"
                                     style={{
@@ -1480,13 +1543,13 @@ export function TournamentBracket({ matches, playersById, teamsById, leagueTable
                                 >
                                     <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6" />
                                 </div>
-                                <div className="text-center sm:text-left min-w-0">
-                                    <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
-                                        <DialogTitle className="text-lg sm:text-2xl font-black tracking-tight uppercase leading-none text-white font-headline drop-shadow-md">
+                                <div className="text-left min-w-0">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <ResponsiveModalTitle className="text-lg sm:text-2xl font-black tracking-tight uppercase leading-none text-white font-headline drop-shadow-md">
                                             HUD ANALISIS PERTANDINGAN
-                                        </DialogTitle>
+                                        </ResponsiveModalTitle>
                                         <Badge 
-                                            className="font-black tracking-widest text-[8px] sm:text-[9px] px-2.5 h-4.5 rounded-full uppercase border shadow-sm"
+                                            className="font-black tracking-widest text-[9px] px-2.5 h-5 rounded-full uppercase border shadow-sm"
                                             style={{
                                                 backgroundColor: `${theme.primaryHex}1A`,
                                                 borderColor: `${theme.primaryHex}4D`,
@@ -1496,12 +1559,12 @@ export function TournamentBracket({ matches, playersById, teamsById, leagueTable
                                             {selectedMatch?.round || theme.seasonBadge || 'Playoff Battle'}
                                         </Badge>
                                     </div>
-                                    <p className="text-[8px] sm:text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-white/40 mt-1">
-                                        {theme.sysTag} • FIFA MATCH ANALYTICS MATRIX
+                                    <p className="text-[9.5px] font-mono font-bold uppercase tracking-[0.18em] text-white/45 mt-1">
+                                        {theme.sysTag} • MATCH ANALYTICS MATRIX
                                     </p>
                                 </div>
                             </div>
-                        </DialogHeader>
+                        </ResponsiveModalHeader>
 
                         {/* Admin Schedule Configuration */}
                         {!selectedMatch?.isProjection && (
@@ -1918,16 +1981,16 @@ export function TournamentBracket({ matches, playersById, teamsById, leagueTable
                             }}
                         >
                             <p 
-                                className="text-[8px] font-bold leading-tight uppercase tracking-tight"
+                                className="text-[9.5px] font-bold leading-tight uppercase tracking-tight"
                                 style={{ color: `${theme.primaryHex}CC` }}
                             >
-                                Data disinkronisasi real-time sesuai statistik turnamen & match report {theme.seasonBadge}.
+                                Data disinkronisasi real-time sesuai statistik turnamen &amp; match report {theme.seasonBadge}.
                             </p>
                         </div>
                     </div>
-                </ScrollArea>
-            </DialogContent>
-        </Dialog>
+                </div>
+            </ResponsiveModalContent>
+        </ResponsiveModal>
 
         {/* Playoff Knockout Share Dialog */}
         {isShareDialogOpen && (

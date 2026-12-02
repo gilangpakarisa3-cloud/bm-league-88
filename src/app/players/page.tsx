@@ -5,12 +5,13 @@ import { PlayerList } from '@/components/player-list';
 import { PlayerForm } from '@/components/player-form';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+} from "@/components/ui/responsive-modal";
+import { LiveClock } from '@/components/live-clock';
 import { PlusCircle, Lock, Unlock, Users, KeyRound, Scan, Flame, ShieldAlert, Cpu } from 'lucide-react';
 import type { Player, WithId } from '@/lib/types';
 import { Input } from '@/components/ui/input';
@@ -75,27 +76,32 @@ export default function PlayersPage() {
   };
 
   return (
-    <div className="max-w-[94rem] mx-auto px-2 sm:px-6 py-8 relative">
+    <div className="max-w-[94rem] mx-auto px-3 sm:px-6 py-4 sm:py-8 relative">
       {/* Dynamic Background Atmospheric Lasers */}
       <div
-        className="absolute top-0 right-10 -z-10 w-[500px] h-[500px] rounded-full blur-[140px] pointer-events-none opacity-15 transition-all duration-700"
+        className="absolute top-0 right-10 -z-10 w-[300px] sm:w-[500px] h-[300px] sm:h-[500px] rounded-full blur-[120px] sm:blur-[140px] pointer-events-none opacity-15 transition-all duration-700"
         style={{ backgroundColor: theme.primaryHex }}
       />
       <div
-        className="absolute bottom-10 left-10 -z-10 w-[500px] h-[500px] rounded-full blur-[140px] pointer-events-none opacity-15 transition-all duration-700"
+        className="absolute bottom-10 left-10 -z-10 w-[300px] sm:w-[500px] h-[300px] sm:h-[500px] rounded-full blur-[120px] sm:blur-[140px] pointer-events-none opacity-15 transition-all duration-700"
         style={{ backgroundColor: theme.secondaryHex || theme.primaryHex }}
       />
 
-      <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 space-y-8">
+      <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 space-y-5 sm:space-y-8">
+        {/* Mobile Live Status Strip */}
+        <div className="md:hidden">
+          <LiveClock />
+        </div>
+
         {/* Cockpit Hero Header */}
-        <div className="relative group/header overflow-hidden bg-black/70 backdrop-blur-3xl border border-white/10 rounded-[2.5rem] shadow-[0_25px_70px_rgba(0,0,0,0.85)] p-6 sm:p-10 aero-card">
+        <div className="relative group/header overflow-hidden bg-black/70 backdrop-blur-3xl border border-white/10 rounded-2xl sm:rounded-[2.5rem] shadow-[0_25px_70px_rgba(0,0,0,0.85)] p-4 sm:p-10 aero-card">
           {/* Neon side laser bar */}
           <div
             style={{
               background: `linear-gradient(180deg, ${theme.primaryHex}, ${theme.secondaryHex || theme.primaryHex}cc, transparent)`,
               boxShadow: `0 0 35px ${theme.glowRgba || theme.primaryHex}`,
             }}
-            className="absolute left-0 top-0 bottom-0 w-2.5 rounded-l-[2.5rem]"
+            className="absolute left-0 top-0 bottom-0 w-1.5 sm:w-2.5 rounded-l-2xl sm:rounded-l-[2.5rem]"
           />
 
           {/* Subtle Cyber Grid Overlay */}
@@ -195,44 +201,52 @@ export default function PlayersPage() {
         {/* Player List Component */}
         <PlayerList onEdit={handleEdit} isAdmin={isAdmin} withAdminCheck={withAdminCheck} />
 
-        {/* Add / Edit Player Dialog */}
-        <Dialog open={dialogOpen} onOpenChange={handleDialogClose}>
-          <DialogContent className="border border-primary/40 bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_80px_rgba(204,253,1,0.2)] p-6 sm:p-8">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-black tracking-tight uppercase text-white">
+        {/* Add / Edit Player Dialog / Mobile Bottom Sheet */}
+        <ResponsiveModal open={dialogOpen} onOpenChange={handleDialogClose}>
+          <ResponsiveModalContent
+            dialogClassName="border border-primary/40 bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_80px_rgba(204,253,1,0.2)] p-6 sm:p-8"
+            sheetClassName="p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+          >
+            <ResponsiveModalHeader>
+              <ResponsiveModalTitle className="text-xl sm:text-2xl font-black tracking-tight uppercase text-white">
                 {editingPlayer ? t('edit_player_title') : t('add_new_player')}
-              </DialogTitle>
-              <DialogDescription className="font-bold text-white/50 uppercase tracking-wider text-[10px]">
+              </ResponsiveModalTitle>
+              <ResponsiveModalDescription className="font-bold text-white/50 uppercase tracking-wider text-[10px]">
                 {editingPlayer ? t('edit_player_desc', { playerName: editingPlayer.name }) : t('add_player_desc')}
-              </DialogDescription>
-            </DialogHeader>
-            <PlayerForm player={editingPlayer} onSave={handleDialogClose} />
-          </DialogContent>
-        </Dialog>
+              </ResponsiveModalDescription>
+            </ResponsiveModalHeader>
+            <div className="mt-4">
+              <PlayerForm player={editingPlayer} onSave={handleDialogClose} />
+            </div>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
 
-        {/* Admin Authentication Dialog */}
-        <Dialog open={passwordPrompt.open} onOpenChange={(isOpen) => !isOpen && setPasswordPrompt({ open: false })}>
-          <DialogContent className="max-w-[calc(100vw-32px)] sm:max-w-md border border-primary/40 bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_100px_rgba(204,253,1,0.25)] p-6 sm:p-8">
-            <DialogHeader className="space-y-3">
+        {/* Admin Authentication Dialog / Mobile Bottom Sheet */}
+        <ResponsiveModal open={passwordPrompt.open} onOpenChange={(isOpen) => !isOpen && setPasswordPrompt({ open: false })}>
+          <ResponsiveModalContent
+            dialogClassName="max-w-[calc(100vw-32px)] sm:max-w-md border border-primary/40 bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_100px_rgba(204,253,1,0.25)] p-6 sm:p-8"
+            sheetClassName="p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+          >
+            <ResponsiveModalHeader className="space-y-3">
               <div className="flex items-center gap-4 text-primary mb-1">
                 <div className="p-3 bg-primary/10 rounded-2xl border border-primary/30 shadow-[0_0_20px_rgba(204,253,1,0.2)]">
                   <KeyRound className="w-7 h-7" />
                 </div>
                 <div className="text-left">
-                  <DialogTitle className="text-2xl font-black tracking-tight uppercase leading-none text-white">
+                  <ResponsiveModalTitle className="text-xl sm:text-2xl font-black tracking-tight uppercase leading-none text-white">
                     {t('admin_auth')}
-                  </DialogTitle>
+                  </ResponsiveModalTitle>
                   <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary/70 mt-1">
                     Status: Restricted_Access
                   </p>
                 </div>
               </div>
-              <DialogDescription className="font-bold text-white/50 uppercase tracking-wider text-[10px] text-left border-l-2 border-primary/40 pl-3.5">
+              <ResponsiveModalDescription className="font-bold text-white/50 uppercase tracking-wider text-[10px] text-left border-l-2 border-primary/40 pl-3.5">
                 {t('admin_auth_desc')}
-              </DialogDescription>
-            </DialogHeader>
+              </ResponsiveModalDescription>
+            </ResponsiveModalHeader>
 
-            <div className="grid gap-6 py-6">
+            <div className="grid gap-5 py-5">
               <div className="space-y-2">
                 <Label htmlFor="password-input" className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/70 ml-1">
                   ENCRYPTED_KEY_TRANSMISSION
@@ -257,8 +271,8 @@ export default function PlayersPage() {
               <Scan className="w-4 h-4" />
               {t('unlock')}
             </Button>
-          </DialogContent>
-        </Dialog>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
       </div>
     </div>
   );

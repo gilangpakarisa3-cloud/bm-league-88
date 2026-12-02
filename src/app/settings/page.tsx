@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { PasswordManager } from '@/components/password-manager';
 import { useTranslation } from '@/hooks/use-translation';
+import { useLanguage } from '@/context/language-context';
+import { triggerHaptic } from '@/lib/haptics';
 import {
     KeyRound,
     RefreshCw,
@@ -21,7 +23,10 @@ import {
     Lock,
     Unlock,
     Server,
-    Cpu
+    Cpu,
+    Globe,
+    Smartphone,
+    ChevronRight
 } from 'lucide-react';
 import { useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, getDocs, writeBatch, doc } from 'firebase/firestore';
@@ -29,7 +34,14 @@ import type { Season, Match, Player, CoOpLeagueEntry, LeagueEntry } from '@/lib/
 import { useToast } from '@/hooks/use-toast';
 import { CardContent } from '@/components/ui/card';
 import { useSharedPassword } from '@/context/password-context';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    ResponsiveModal,
+    ResponsiveModalContent,
+    ResponsiveModalDescription,
+    ResponsiveModalFooter,
+    ResponsiveModalHeader,
+    ResponsiveModalTitle,
+} from '@/components/ui/responsive-modal';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -44,11 +56,22 @@ export default function SettingsPage() {
     const firestore = useFirestore();
     const { toast } = useToast();
     const { t } = useTranslation();
+    const { language, setLanguage } = useLanguage();
     const { password: ADMIN_PASSWORD, isLoaded: isPasswordLoaded, isDeactivated, updateDeactivationStatus } = useSharedPassword();
 
     const [showPasswordManager, setShowPasswordManager] = useState(false);
     const [isSyncing, setIsSyncing] = useState(false);
     const [resetMmrToBaseline, setResetMmrToBaseline] = useState(false);
+    const [isStandalone, setIsStandalone] = useState(false);
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const standalone =
+                window.matchMedia('(display-mode: standalone)').matches ||
+                (window.navigator as any).standalone === true;
+            setIsStandalone(standalone);
+        }
+    }, []);
 
     const [passwordPromptOpen, setPasswordPromptOpen] = useState(false);
     const [passwordInput, setPasswordInput] = useState('');
@@ -308,51 +331,231 @@ export default function SettingsPage() {
     };
 
     return (
-        <div className="max-w-[92rem] mx-auto px-4 py-8 relative">
+        <div className="max-w-[92rem] mx-auto px-3 sm:px-4 py-4 sm:py-8 relative">
             {/* Ambient Background Glows */}
-            <div className="absolute top-0 right-0 -z-10 w-[400px] h-[400px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
-            <div className="absolute bottom-0 left-0 -z-10 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute top-0 right-0 -z-10 w-[300px] sm:w-[400px] h-[300px] sm:h-[400px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute bottom-0 left-0 -z-10 w-[300px] sm:w-[400px] h-[300px] sm:h-[400px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none" />
 
-            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 space-y-10">
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 space-y-6 sm:space-y-10">
+
+                {/* Mobile Live Status Strip */}
+                <div className="md:hidden">
+                    <LiveClock />
+                </div>
 
                 {/* COCKPIT COMMAND HERO BANNER */}
-                <div className="flex flex-col md:flex-row justify-between items-stretch gap-6 min-h-[140px] sm:min-h-[180px]">
-                    <div className="flex flex-col justify-center space-y-4 flex-1 w-full py-8 sm:py-10 px-8 sm:px-12 relative group/header overflow-hidden bg-black/60 backdrop-blur-3xl border-2 border-white/10 rounded-[2rem] sm:rounded-[2.5rem] shadow-[0_20px_60px_rgba(0,0,0,0.8)] transition-all duration-500">
+                <div className="flex flex-col md:flex-row justify-between items-stretch gap-4 sm:gap-6 min-h-[100px] sm:min-h-[180px]">
+                    <div className="flex flex-col justify-center space-y-2.5 sm:space-y-4 flex-1 w-full py-5 sm:py-10 px-5 sm:px-12 relative group/header overflow-hidden bg-black/60 backdrop-blur-3xl border border-white/10 sm:border-2 rounded-2xl sm:rounded-[2.5rem] shadow-[0_20px_60px_rgba(0,0,0,0.8)] transition-all duration-500">
                         {/* High-Tech Grid & Scanline */}
                         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:25px_25px] opacity-30 pointer-events-none" />
                         <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 opacity-15">
                             <div className="w-full h-[2px] bg-primary blur-[1px] absolute top-0 left-0 animate-scanning" />
                         </div>
-                        <div className="absolute left-0 top-0 bottom-0 w-2.5 bg-gradient-to-b from-primary via-primary/80 to-primary/30 rounded-l-[2.5rem] shadow-[0_0_30px_rgba(204,253,1,0.8)]" />
+                        <div className="absolute left-0 top-0 bottom-0 w-1.5 sm:w-2.5 bg-gradient-to-b from-primary via-primary/80 to-primary/30 rounded-l-2xl sm:rounded-l-[2.5rem] shadow-[0_0_30px_rgba(204,253,1,0.8)]" />
 
-                        <div className="relative z-10 space-y-2">
-                            <div className="flex flex-wrap items-center gap-2.5 mb-1">
-                                <div className="flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/30 text-[9px] font-mono font-black text-primary uppercase tracking-widest">
+                        <div className="relative z-10 space-y-1.5 sm:space-y-2">
+                            <div className="flex flex-wrap items-center gap-2 mb-1">
+                                <div className="flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/30 text-[10px] sm:text-[9px] font-mono font-black text-primary uppercase tracking-widest">
                                     <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                                    <span>SYSTEM_OPERATIONS // CORE_V2.5</span>
+                                    <span>SYSTEM_OPERATIONS</span>
                                 </div>
-                                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[9px] font-mono font-bold text-white/50 uppercase tracking-wider">
+                                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] sm:text-[9px] font-mono font-bold text-white/60 uppercase tracking-wider">
                                     <Server className="w-3 h-3 text-cyan-400" />
                                     <span>NODE: NOMINAL</span>
                                 </div>
                             </div>
 
-                            <h1 className="font-headline text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] leading-none">
+                            <h1 className="font-headline text-2xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] leading-none">
                                 APP <span className="text-primary drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">SETTINGS</span>
                             </h1>
-                            <p className="text-white/50 text-[10px] sm:text-xs font-black uppercase tracking-[0.25em] font-mono">
-                                Central Governance Console & Multi-Format Calibrator
+                            <p className="text-white/55 text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] sm:tracking-[0.25em] font-mono">
+                                Central Governance Console &amp; Multi-Format Calibrator
                             </p>
                         </div>
                     </div>
 
-                    <div className="w-full md:w-[420px] flex items-stretch shrink-0">
+                    <div className="hidden md:flex w-full md:w-[420px] items-stretch shrink-0">
                         <LiveClock className="h-full" />
                     </div>
                 </div>
 
-                {/* CONTROL MODULES GRID */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                {/* MOBILE: iOS GROUPED INSET SETTINGS */}
+                <div className="md:hidden space-y-5">
+                    {/* Group 1: Tampilan & Bahasa */}
+                    <section className="space-y-2">
+                        <h2 className="px-2 text-[11px] font-black uppercase tracking-[0.18em] text-white/45">
+                            Tampilan &amp; Bahasa
+                        </h2>
+                        <div className="rounded-2xl bg-white/[0.04] border border-white/[0.08] divide-y divide-white/[0.08] overflow-hidden backdrop-blur-xl">
+                            <div className="flex items-center justify-between px-4 py-3.5 min-h-[54px]">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0">
+                                        <Globe className="w-4 h-4" />
+                                    </div>
+                                    <div>
+                                        <div className="text-sm font-bold text-white">Bahasa Aplikasi</div>
+                                        <div className="text-[11px] text-white/50">Antarmuka &amp; label turnamen</div>
+                                    </div>
+                                </div>
+                                <div className="flex items-center p-0.5 rounded-xl bg-black/60 border border-white/10 shrink-0">
+                                    {(['id', 'en'] as const).map((lang) => (
+                                        <button
+                                            key={lang}
+                                            type="button"
+                                            onClick={() => {
+                                                triggerHaptic('light');
+                                                setLanguage(lang);
+                                                localStorage.setItem('language', lang);
+                                            }}
+                                            className={cn(
+                                                "px-3 py-1.5 rounded-lg text-[11px] font-black uppercase transition-all",
+                                                language === lang
+                                                    ? "bg-primary text-black shadow-sm"
+                                                    : "text-white/55 hover:text-white"
+                                            )}
+                                        >
+                                            {lang.toUpperCase()}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Group 2: Status Aplikasi PWA */}
+                    <section className="space-y-2">
+                        <h2 className="px-2 text-[11px] font-black uppercase tracking-[0.18em] text-white/45">
+                            Status Aplikasi PWA
+                        </h2>
+                        <div className="rounded-2xl bg-white/[0.04] border border-white/[0.08] divide-y divide-white/[0.08] overflow-hidden backdrop-blur-xl">
+                            <div className="flex items-center justify-between px-4 py-3.5 min-h-[54px]">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+                                        <Smartphone className="w-4 h-4" />
+                                    </div>
+                                    <div>
+                                        <div className="text-sm font-bold text-white">Mode Tampilan</div>
+                                        <div className="text-[11px] text-white/50">
+                                            {isStandalone ? 'Terpasang sebagai PWA Standalone' : 'Berjalan di Browser Web'}
+                                        </div>
+                                    </div>
+                                </div>
+                                <Badge className={cn(
+                                    "text-[10px] font-black uppercase tracking-wider rounded-full px-2.5 py-0.5 border",
+                                    isStandalone
+                                        ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/40"
+                                        : "bg-white/10 text-white/75 border-white/15"
+                                )}>
+                                    {isStandalone ? 'STANDALONE' : 'BROWSER'}
+                                </Badge>
+                            </div>
+                            <div className="flex items-center justify-between px-4 py-3.5 min-h-[54px]">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                                        <Activity className="w-4 h-4" />
+                                    </div>
+                                    <div>
+                                        <div className="text-sm font-bold text-white">Status Server Liga</div>
+                                        <div className="text-[11px] text-white/50">
+                                            {isDeactivated ? 'Mode Pemeliharaan Aktif' : 'Siaran Publik Aktif'}
+                                        </div>
+                                    </div>
+                                </div>
+                                <Switch
+                                    checked={!isDeactivated}
+                                    onCheckedChange={(checked) => {
+                                        triggerHaptic('medium');
+                                        setPendingAction(() => () => updateDeactivationStatus(!checked));
+                                        setPasswordPromptOpen(true);
+                                    }}
+                                    className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-red-600"
+                                />
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Group 3: Admin Security & Database Career Sync */}
+                    <section className="space-y-2">
+                        <h2 className="px-2 text-[11px] font-black uppercase tracking-[0.18em] text-white/45">
+                            Admin Security &amp; Database Career Sync
+                        </h2>
+                        <div className="rounded-2xl bg-white/[0.04] border border-white/[0.08] divide-y divide-white/[0.08] overflow-hidden backdrop-blur-xl">
+                            <button
+                                type="button"
+                                onClick={() => { triggerHaptic('light'); setShowPasswordManager(true); }}
+                                className="w-full flex items-center justify-between px-4 py-3.5 min-h-[54px] text-left active:bg-white/[0.06] transition-colors"
+                            >
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+                                        <KeyRound className="w-4 h-4" />
+                                    </div>
+                                    <div>
+                                        <div className="text-sm font-bold text-white">Ganti Kata Sandi Admin</div>
+                                        <div className="text-[11px] text-white/50">SHA-256 Universal Access Key</div>
+                                    </div>
+                                </div>
+                                <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />
+                            </button>
+
+                            <div className="flex items-center justify-between px-4 py-3.5 min-h-[54px] gap-3">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+                                        <AlertTriangle className="w-4 h-4" />
+                                    </div>
+                                    <div>
+                                        <div className="text-sm font-bold text-white">Hard Reset MMR Baseline</div>
+                                        <div className="text-[11px] text-white/50">
+                                            {resetMmrToBaseline ? 'Reset ke baseline tier' : 'Mode aman (pertahankan MMR)'}
+                                        </div>
+                                    </div>
+                                </div>
+                                <Switch
+                                    checked={resetMmrToBaseline}
+                                    onCheckedChange={(val) => {
+                                        triggerHaptic('medium');
+                                        setResetMmrToBaseline(val);
+                                    }}
+                                    className="data-[state=checked]:bg-red-500 data-[state=unchecked]:bg-emerald-600 shrink-0"
+                                />
+                            </div>
+
+                            <div className="p-4">
+                                <Button
+                                    onClick={() => {
+                                        triggerHaptic('medium');
+                                        setPendingAction(() => () => handleSyncCareerStats());
+                                        setPasswordPromptOpen(true);
+                                    }}
+                                    disabled={isSyncing || !isPasswordLoaded}
+                                    className={cn(
+                                        "w-full h-12 font-black uppercase tracking-wider text-xs rounded-xl shadow-lg transition-all",
+                                        resetMmrToBaseline
+                                            ? "bg-gradient-to-r from-red-500 to-rose-600 text-white"
+                                            : "bg-gradient-to-r from-amber-500 to-yellow-400 text-black"
+                                    )}
+                                >
+                                    <span className="flex items-center justify-center gap-2">
+                                        {isSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Database className="w-4 h-4" />}
+                                        {isSyncing
+                                            ? "MENGKALIBRASI..."
+                                            : resetMmrToBaseline
+                                                ? "SINKRON & RESET MMR"
+                                                : "SINKRONISASI STATS KARIR"}
+                                    </span>
+                                </Button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div className="px-2 pt-1">
+                        <h2 className="text-[11px] font-black uppercase tracking-[0.18em] text-white/45 mb-2">
+                            Audio BGM Stadium
+                        </h2>
+                    </div>
+                </div>
+
+                {/* DESKTOP CONTROL MODULES GRID (unchanged on md+) */}
+                <div className="hidden md:grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
 
                     {/* 1. WEBSITE OPERATIONAL STATUS MODULE */}
                     <div className={cn(
@@ -628,40 +831,45 @@ export default function SettingsPage() {
                         </CardContent>
                     </div>
 
-                    {/* 4. BACKGROUND MUSIC (BGM) CONTROLLER */}
-                    <BgmManager />
+                </div>
 
+                {/* 4. BACKGROUND MUSIC (BGM) CONTROLLER (Single mounted instance for Mobile & Desktop) */}
+                <div className="max-w-5xl mx-auto">
+                    <BgmManager />
                 </div>
 
                 <PasswordManager open={showPasswordManager} onOpenChange={setShowPasswordManager} />
 
-                {/* CYBER MATRIX AUTHORIZATION DIALOG */}
-                <Dialog open={passwordPromptOpen} onOpenChange={setPasswordPromptOpen}>
-                    <DialogContent className="max-w-[calc(100vw-32px)] sm:max-w-md border-2 border-amber-500/50 bg-[#0B0F19]/98 backdrop-blur-3xl rounded-[2.5rem] p-6 sm:p-8 shadow-[0_0_80px_rgba(245,158,11,0.25)] text-white">
-                        <div className="absolute top-0 left-12 right-12 h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent pointer-events-none" />
+                {/* CYBER MATRIX AUTHORIZATION DIALOG / MOBILE BOTTOM SHEET */}
+                <ResponsiveModal open={passwordPromptOpen} onOpenChange={setPasswordPromptOpen}>
+                    <ResponsiveModalContent
+                        dialogClassName="max-w-[calc(100vw-32px)] sm:max-w-md border-2 border-amber-500/50 bg-[#0B0F19]/98 backdrop-blur-3xl rounded-[2.5rem] p-6 sm:p-8 shadow-[0_0_80px_rgba(245,158,11,0.25)] text-white"
+                        sheetClassName="p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-white"
+                    >
+                        <div className="hidden sm:block absolute top-0 left-12 right-12 h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent pointer-events-none" />
 
-                        <DialogHeader className="space-y-3">
+                        <ResponsiveModalHeader className="space-y-3">
                             <div className="flex items-center gap-3.5">
                                 <div className="p-3 bg-amber-500/10 rounded-2xl border border-amber-500/30 text-amber-400">
                                     <ShieldCheck className="w-7 h-7" />
                                 </div>
                                 <div className="text-left min-w-0">
-                                    <DialogTitle className="text-xl sm:text-2xl font-black tracking-tight uppercase font-headline text-white leading-none">
+                                    <ResponsiveModalTitle className="text-xl sm:text-2xl font-black tracking-tight uppercase font-headline text-white leading-none">
                                         Otorisasi Rekap
-                                    </DialogTitle>
-                                    <p className="text-[9px] font-mono font-black uppercase tracking-[0.25em] text-amber-400/80 mt-1">
+                                    </ResponsiveModalTitle>
+                                    <p className="text-[10px] sm:text-[9px] font-mono font-black uppercase tracking-[0.25em] text-amber-400/80 mt-1">
                                         SECURITY_CLEARANCE // LEVEL 04
                                     </p>
                                 </div>
                             </div>
-                            <DialogDescription className="font-mono text-white/50 text-xs leading-relaxed text-left border-l-2 border-amber-500/40 pl-3">
+                            <ResponsiveModalDescription className="font-mono text-white/50 text-xs leading-relaxed text-left border-l-2 border-amber-500/40 pl-3">
                                 Masukkan kata sandi administrator untuk mengonfirmasi kalibrasi data historis menyeluruh.
-                            </DialogDescription>
-                        </DialogHeader>
+                            </ResponsiveModalDescription>
+                        </ResponsiveModalHeader>
 
                         <div className="space-y-4 py-4">
                             <div className="space-y-2">
-                                <Label htmlFor="password-input" className="text-[9px] font-mono font-black uppercase tracking-[0.3em] text-amber-400">
+                                <Label htmlFor="password-input" className="text-[10px] sm:text-[9px] font-mono font-black uppercase tracking-[0.3em] text-amber-400">
                                     CIPHER_KEY_INPUT
                                 </Label>
                                 <Input
@@ -677,17 +885,17 @@ export default function SettingsPage() {
                             </div>
                         </div>
 
-                        <DialogFooter className="gap-2 sm:gap-0">
+                        <ResponsiveModalFooter className="gap-2 sm:gap-0">
                             <Button
                                 onClick={handlePasswordCheck}
                                 className="w-full h-14 font-black tracking-[0.2em] text-xs uppercase rounded-2xl shadow-xl shadow-amber-500/25 text-black bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 transition-all flex items-center justify-center gap-2.5"
                             >
                                 <Scan className="w-4 h-4" />
-                                KONFIRMASI & EKSEKUSI
+                                KONFIRMASI &amp; EKSEKUSI
                             </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
+                        </ResponsiveModalFooter>
+                    </ResponsiveModalContent>
+                </ResponsiveModal>
 
             </div>
         </div>

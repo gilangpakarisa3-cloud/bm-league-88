@@ -23,7 +23,14 @@ import {
   Scan,
   Binary
 } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalFooter,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+} from '@/components/ui/responsive-modal';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSharedPassword } from '@/context/password-context';
 import { useGlobalSeasonTheme } from '@/context/season-theme-context';
@@ -409,78 +416,83 @@ export function EditableNotice({ className, isBento = false }: { className?: str
         </div>
       </div>
 
-      <Dialog open={passwordPromptOpen} onOpenChange={setPasswordPromptOpen}>
-        <DialogContent 
-          className="max-w-[calc(100vw-32px)] sm:max-w-md border-4 bg-[#0A192F]/95 backdrop-blur-3xl rounded-none shadow-[0_0_100px_rgba(0,0,0,0.8)]"
+      <ResponsiveModal open={passwordPromptOpen} onOpenChange={setPasswordPromptOpen}>
+        <ResponsiveModalContent 
+          dialogClassName="max-w-[calc(100vw-32px)] sm:max-w-md border-4 bg-[#0A192F]/95 backdrop-blur-3xl rounded-none shadow-[0_0_100px_rgba(0,0,0,0.8)]"
           style={{ borderColor: theme.primaryHex }}
         >
-          <DialogHeader className="space-y-4">
-            <div className="flex items-center gap-5" style={{ color: theme.primaryHex }}>
+          <ResponsiveModalHeader className="space-y-3 sm:space-y-4">
+            <div className="flex items-center gap-4 sm:gap-5" style={{ color: theme.primaryHex }}>
               <div 
-                className="p-3 rounded-xl border-2"
+                className="p-2.5 sm:p-3 rounded-2xl border-2 shrink-0"
                 style={{ 
                   backgroundColor: `${theme.primaryHex}1a`,
                   borderColor: `${theme.primaryHex}4d` 
                 }}
               >
-                <KeyRound className="w-8 h-8" />
+                <KeyRound className="w-6 h-6 sm:w-8 sm:h-8" />
               </div>
               <div className="text-left">
-                <DialogTitle className="font-headline text-2xl font-black uppercase tracking-normal leading-none">{t('admin_auth')}</DialogTitle>
+                <ResponsiveModalTitle className="font-headline text-xl sm:text-2xl font-black uppercase tracking-normal leading-none text-white">
+                  {t('admin_auth')}
+                </ResponsiveModalTitle>
                 <p 
                   className="text-[10px] font-black uppercase tracking-widest mt-1"
-                  style={{ color: `${theme.primaryHex}99` }}
+                  style={{ color: `${theme.primaryHex}cc` }}
                 >
                   Verification Required
                 </p>
               </div>
             </div>
-            <DialogDescription className="font-bold text-white/40 uppercase tracking-widest text-[10px] leading-relaxed text-left border-l-2 border-white/10 pl-4">{t('enter_admin_password_notice')}</DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-6 py-8">
+            <ResponsiveModalDescription className="font-semibold text-white/55 uppercase tracking-wider text-[11px] leading-relaxed text-left border-l-2 border-white/15 pl-3.5">
+              {t('enter_admin_password_notice')}
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
+          <div className="grid gap-5 py-5 sm:py-8">
             <div className="space-y-2.5">
-              <Label htmlFor="password-input" className="text-[10px] font-black uppercase tracking-[0.3em] opacity-60 ml-1">
+              <Label htmlFor="notice-password-input" className="text-[10px] font-black uppercase tracking-[0.25em] opacity-65 ml-1">
                 {t('password')} • ENCRYPTED_KEY
               </Label>
               <div className="relative group/input">
                 <div 
-                  className="absolute left-0 top-0 bottom-0 w-1" 
+                  className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl sm:rounded-none" 
                   style={{ 
                     backgroundColor: theme.primaryHex,
                     boxShadow: `0 0 8px ${theme.primaryHex}` 
                   }}
                 />
                 <Input
-                  id="password-input"
+                  id="notice-password-input"
                   type="password"
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
-                  className="h-14 bg-black/60 border-white/10 rounded-none pl-6 text-xl font-black tracking-widest focus:border-white/40"
+                  placeholder="••••••••"
+                  className="h-13 sm:h-14 bg-black/60 border-white/15 rounded-xl sm:rounded-none pl-5 text-xl font-black tracking-widest focus:border-white/40"
                   style={{ color: theme.primaryHex }}
                   onKeyDown={(e) => e.key === 'Enter' && handlePasswordCheck()}
                 />
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <ResponsiveModalFooter>
             <Button 
               onClick={handlePasswordCheck} 
-              className="w-full h-14 font-black uppercase tracking-[0.2em] text-sm rounded-none border-r-4 border-black/20 group/submit relative overflow-hidden"
+              className="w-full h-12 sm:h-14 font-black uppercase tracking-[0.2em] text-xs sm:text-sm rounded-2xl sm:rounded-none sm:border-r-4 sm:border-black/20 group/submit relative overflow-hidden active:scale-[0.98] transition-transform"
               style={{
                 backgroundColor: theme.primaryHex,
                 color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
-                boxShadow: `0 0 30px ${theme.primaryHex}66`
+                boxShadow: `0 0 25px ${theme.primaryHex}55`
               }}
             >
               <div className="absolute inset-0 bg-white/10 translate-x-[-100%] group-hover/submit:translate-x-[100%] transition-transform duration-700" />
-              <span className="relative z-10 flex items-center justify-center gap-3">
-                <Scan className="w-5 h-5" />
+              <span className="relative z-10 flex items-center justify-center gap-2.5">
+                <Scan className="w-4 h-4 sm:w-5 sm:h-5" />
                 {t('submit')}
               </span>
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ResponsiveModalFooter>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     </>
   );
 }

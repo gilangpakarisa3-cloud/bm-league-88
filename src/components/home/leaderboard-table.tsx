@@ -88,11 +88,11 @@ export function LeaderboardTable({ players, defendingChampionId }: LeaderboardTa
                       className="font-black truncate uppercase transition-colors leading-tight"
                       style={isFirst ? { color: theme.primaryHex } : undefined}
                     >
-                      <span className={cn(isFirst ? "text-xs sm:text-base font-bold" : "text-xs sm:text-sm text-white")}>
+                      <span className={cn(isFirst ? "text-[13px] sm:text-base font-bold" : "text-[13px] sm:text-sm text-white")}>
                         {entry.playerName}
                       </span>
                     </div>
-                    <div className="text-[7px] sm:text-[10px] text-white/40 truncate font-black uppercase tracking-wider">
+                    <div className="text-[10px] text-white/50 truncate font-bold uppercase tracking-wider mt-0.5">
                       {entry.team?.name || entry.teamName}
                     </div>
                   </div>

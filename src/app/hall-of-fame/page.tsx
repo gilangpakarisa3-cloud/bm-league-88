@@ -31,7 +31,13 @@ import { useState, useMemo, useEffect } from "react";
 import { useSharedPassword } from "@/context/password-context";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+} from "@/components/ui/responsive-modal";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -691,7 +697,7 @@ export default function HallOfFamePage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-2 px-2 pb-1 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-3.5 sm:mx-0 sm:px-0 sm:overflow-visible">
                   {dynastyLeaders.map((leader, idx) => {
                     const isFirst = idx === 0;
                     const isSecond = idx === 1;
@@ -701,7 +707,7 @@ export default function HallOfFamePage() {
                       <div
                         key={leader.name}
                         className={cn(
-                          "relative group overflow-hidden rounded-2xl p-4 transition-all duration-300 border backdrop-blur-xl shadow-lg",
+                          "w-[78vw] max-w-[300px] shrink-0 snap-center sm:w-auto sm:max-w-none relative group overflow-hidden rounded-2xl p-4 transition-all duration-300 border backdrop-blur-xl shadow-lg",
                           isFirst
                             ? "bg-gradient-to-b from-yellow-500/15 via-[#0D101C]/95 to-black border-yellow-400/40 hover:border-yellow-400 hover:shadow-[0_0_25px_rgba(250,204,21,0.25)]"
                             : isSecond
@@ -1165,29 +1171,32 @@ export default function HallOfFamePage() {
           </div>
         )}
 
-        {/* Admin Password Prompt Dialog */}
-        <Dialog open={passwordPromptOpen} onOpenChange={setPasswordPromptOpen}>
-          <DialogContent className="max-w-[calc(100vw-32px)] sm:max-w-md border border-yellow-400/40 bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_100px_rgba(250,204,21,0.25)] p-6 sm:p-8">
-            <DialogHeader className="space-y-3">
+        {/* Admin Password Prompt Dialog / Mobile Bottom Sheet */}
+        <ResponsiveModal open={passwordPromptOpen} onOpenChange={setPasswordPromptOpen}>
+          <ResponsiveModalContent
+            dialogClassName="max-w-[calc(100vw-32px)] sm:max-w-md border border-yellow-400/40 bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_100px_rgba(250,204,21,0.25)] p-6 sm:p-8"
+            sheetClassName="p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+          >
+            <ResponsiveModalHeader className="space-y-3">
               <div className="flex items-center gap-4 text-yellow-400 mb-1">
                 <div className="p-3 bg-yellow-400/10 rounded-2xl border border-yellow-400/30 shadow-[0_0_20px_rgba(250,204,21,0.2)]">
                   <KeyRound className="w-7 h-7" />
                 </div>
                 <div className="text-left">
-                  <DialogTitle className="text-2xl font-black tracking-tight uppercase leading-none text-white">
+                  <ResponsiveModalTitle className="text-xl sm:text-2xl font-black tracking-tight uppercase leading-none text-white">
                     {t('admin_auth')}
-                  </DialogTitle>
+                  </ResponsiveModalTitle>
                   <p className="text-[10px] font-black uppercase tracking-[0.25em] text-yellow-400/70 mt-1">
                     Status: Championship_Lock
                   </p>
                 </div>
               </div>
-              <DialogDescription className="font-bold text-white/50 uppercase tracking-wider text-[10px] text-left border-l-2 border-yellow-400/40 pl-3.5">
+              <ResponsiveModalDescription className="font-bold text-white/50 uppercase tracking-wider text-[10px] text-left border-l-2 border-yellow-400/40 pl-3.5">
                 {t('admin_auth_desc')}
-              </DialogDescription>
-            </DialogHeader>
+              </ResponsiveModalDescription>
+            </ResponsiveModalHeader>
 
-            <div className="grid gap-6 py-6">
+            <div className="grid gap-5 py-5">
               <div className="space-y-2">
                 <Label htmlFor="hall-password-input" className="text-[10px] font-black uppercase tracking-[0.3em] text-yellow-400/70 ml-1">
                   ENCRYPTED_KEY_TRANSMISSION
@@ -1212,8 +1221,8 @@ export default function HallOfFamePage() {
               <Scan className="w-4 h-4" />
               {t('unlock')}
             </Button>
-          </DialogContent>
-        </Dialog>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
 
         {/* Delete Confirmation Modal */}
         <AlertDialog open={!!deletingRecord} onOpenChange={(isOpen) => !isOpen && setDeletingRecord(null)}>

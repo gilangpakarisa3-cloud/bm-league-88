@@ -44,13 +44,14 @@ export default function RootLayout({
     <html lang="id" className="dark">
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#0a0a0c" />
+        <meta name="theme-color" content="#06090e" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="BM LEAGUE 88" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       </head>
-      <body className={cn('font-body antialiased')}>
+      <body className={cn('font-body antialiased selection:bg-primary/30 selection:text-white')}>
         <LanguageProvider>
           <FirebaseClientProvider>
             <PasswordProvider>
@@ -58,7 +59,7 @@ export default function RootLayout({
                 <PwaProvider>
                   <DeactivatedGuard>
                     <VantaBackground />
-                    <div className="relative flex min-h-screen flex-col pb-24 md:pb-0">
+                    <div className="relative flex min-h-screen supports-[min-height:100dvh]:min-h-[100dvh] flex-col pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-0">
                       <Header />
                       <main className="flex-1 z-10">
                         {children}

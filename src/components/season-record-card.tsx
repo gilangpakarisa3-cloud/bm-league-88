@@ -85,10 +85,10 @@ const StatItem = ({
             >
               <Icon className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[7px] font-black uppercase tracking-[0.2em] text-white/40">{label}</span>
+            <span className="text-[10px] sm:text-[8px] font-black uppercase tracking-[0.14em] sm:tracking-[0.2em] text-white/55 sm:text-white/40">{label}</span>
           </div>
           <span 
-            className={cn("font-black text-xs tracking-tight uppercase  truncate mt-0.5 relative z-10 w-full px-1", valueClassName)}
+            className={cn("font-black text-xs sm:text-xs tracking-tight uppercase truncate mt-0.5 relative z-10 w-full px-1", valueClassName)}
             style={variant === "season" && customHex ? { color: customHex } : undefined}
           >
             {value}
@@ -181,7 +181,7 @@ export function SeasonRecordCard({
         />
 
         {/* Card Header: Season Title & Verification Badge */}
-        <CardHeader className="p-6 sm:p-7 bg-black/40 backdrop-blur-md relative z-10 border-b border-white/5 space-y-3">
+        <CardHeader className="p-4 sm:p-7 bg-black/40 backdrop-blur-md relative z-10 border-b border-white/5 space-y-2.5 sm:space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div 
@@ -189,7 +189,7 @@ export function SeasonRecordCard({
                 style={{ backgroundColor: theme.primaryHex }}
               />
               <Badge 
-                className="text-[9px] font-black uppercase tracking-[0.3em] py-1 px-3 rounded-full border shadow-sm"
+                className="text-[10px] sm:text-[9px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] py-1 px-3 rounded-full border shadow-sm"
                 style={{
                   backgroundColor: `${theme.primaryHex}1A`,
                   borderColor: `${theme.primaryHex}4D`,
@@ -259,24 +259,24 @@ export function SeasonRecordCard({
         </CardHeader>
 
         {/* Card Content: Champion Avatar & Identity */}
-        <CardContent className="flex flex-col items-center justify-center text-center p-6 sm:p-8 flex-grow relative z-10 space-y-6">
+        <CardContent className="flex flex-col items-center justify-center text-center p-4 sm:p-8 flex-grow relative z-10 space-y-4 sm:space-y-6">
           
           {/* Avatar Showcase with Holographic Rings */}
-          <div className="relative group/avatar my-2">
+          <div className="relative group/avatar my-1 sm:my-2">
             {/* Spinning Holographic Dash Ring */}
             <div 
-              className="absolute -inset-3 rounded-full border-2 border-dashed animate-spin-slow pointer-events-none"
+              className="absolute -inset-2.5 sm:-inset-3 rounded-full border-2 border-dashed animate-spin-slow pointer-events-none"
               style={{ borderColor: `${theme.primaryHex}55` }}
             />
             
             {/* Pulsing Radial Glow */}
             <div 
-              className="absolute -inset-6 rounded-full blur-2xl opacity-50 group-hover:opacity-100 transition-opacity duration-700 animate-pulse"
+              className="absolute -inset-4 sm:-inset-6 rounded-full blur-2xl opacity-50 group-hover:opacity-100 transition-opacity duration-700 animate-pulse"
               style={{ backgroundColor: `${theme.primaryHex}33` }}
             />
 
             <Avatar 
-              className="w-36 h-36 border-2 transition-all duration-700 relative z-10 group-hover:scale-105"
+              className="w-28 h-28 sm:w-36 sm:h-36 border-2 transition-all duration-700 relative z-10 group-hover:scale-105"
               style={{
                 borderColor: theme.primaryHex,
                 boxShadow: `0 0 45px ${theme.primaryHex}4D`
@@ -460,7 +460,7 @@ export function SeasonRecordCard({
             {/* Win Rate & Goal Stats Row */}
             <div className="grid grid-cols-3 gap-2 text-center pt-1 border-t border-white/5">
               <div className="p-2 bg-white/[0.02] rounded-xl">
-                <span className="block text-[7px] font-black uppercase tracking-wider text-white/40">WIN RATE</span>
+                <span className="block text-[10px] sm:text-[8px] font-black uppercase tracking-wider text-white/50 sm:text-white/40">WIN RATE</span>
                 <span 
                   className="text-sm font-black font-mono"
                   style={{ color: theme.primaryHex }}
@@ -469,11 +469,11 @@ export function SeasonRecordCard({
                 </span>
               </div>
               <div className="p-2 bg-white/[0.02] rounded-xl">
-                <span className="block text-[7px] font-black uppercase tracking-wider text-white/40">TOTAL GOALS</span>
+                <span className="block text-[10px] sm:text-[8px] font-black uppercase tracking-wider text-white/50 sm:text-white/40">GOL</span>
                 <span className="text-sm font-black font-mono text-white">{record.winnerStats.goalsFor || 0}</span>
               </div>
               <div className="p-2 bg-white/[0.02] rounded-xl">
-                <span className="block text-[7px] font-black uppercase tracking-wider text-white/40">GOAL DIFF</span>
+                <span className="block text-[10px] sm:text-[8px] font-black uppercase tracking-wider text-white/50 sm:text-white/40">SG</span>
                 <span className={cn(
                   "text-sm font-black font-mono ",
                   (record.winnerStats.goalDifference || 0) >= 0 ? "" : "text-rose-400"

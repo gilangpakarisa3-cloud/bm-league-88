@@ -56,6 +56,7 @@ import { PlayerTelemetryTable } from './player/player-telemetry-table';
 import { enrichPlayersWithMmrData, TIER_STYLES } from '@/lib/mmr';
 import { useGlobalSeasonTheme } from '@/context/season-theme-context';
 import type { CareerSortKey } from './player/player-telemetry-table';
+import { triggerHaptic } from '@/lib/haptics';
 
 export { PlayerHoloCard } from './player/player-holo-card';
 export { PlayerMobilePod } from './player/player-mobile-pod';
@@ -177,6 +178,13 @@ export function PlayerList({ onEdit, isAdmin, withAdminCheck }: PlayerListProps)
     return filteredTiers.flatMap(t => t.players);
   }, [filteredTiers]);
 
+  const topThreePlayers = useMemo(() => {
+    return playersWithRanks
+      .filter(p => p.isCalibrated && p.rank !== null && p.rank <= 3)
+      .sort((a, b) => (a.rank || 99) - (b.rank || 99))
+      .slice(0, 3);
+  }, [playersWithRanks]);
+
   // Overall Career Standings sort for Table view
   const sortedTablePlayers = useMemo(() => {
     return [...allFilteredPlayers].sort((a, b) => {
@@ -264,15 +272,15 @@ export function PlayerList({ onEdit, isAdmin, withAdminCheck }: PlayerListProps)
   return (
     <div className="space-y-8">
       {/* Quick Telemetry KPI Cards Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-black/50 p-4 backdrop-blur-xl group hover:border-primary transition-all">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-black/50 p-3.5 sm:p-4 backdrop-blur-xl group hover:border-primary transition-all">
           <div className="absolute top-0 right-0 w-16 h-16 bg-primary/10 rounded-full blur-xl pointer-events-none" />
-          <div className="flex items-center justify-between text-white/40 text-[9px] font-black uppercase tracking-[0.2em] mb-2">
-            <span>ATHLETES_ROSTER</span>
+          <div className="flex items-center justify-between text-white/50 text-[10px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] mb-1.5 sm:mb-2">
+            <span>ROSTER</span>
             <Users className="w-3.5 h-3.5 text-primary" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl sm:text-4xl font-black text-white tracking-tighter tabular-nums leading-none">
+            <span className="text-2xl sm:text-4xl font-black text-white tracking-tighter tabular-nums leading-none">
               {leagueMetrics.totalPlayers}
             </span>
             <span className="text-[10px] font-black uppercase text-primary tracking-widest">ACTIVE</span>
@@ -282,48 +290,48 @@ export function PlayerList({ onEdit, isAdmin, withAdminCheck }: PlayerListProps)
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-yellow-400/30 bg-black/50 p-4 backdrop-blur-xl group hover:border-yellow-400 transition-all">
+        <div className="relative overflow-hidden rounded-2xl border border-yellow-400/30 bg-black/50 p-3.5 sm:p-4 backdrop-blur-xl group hover:border-yellow-400 transition-all">
           <div className="absolute top-0 right-0 w-16 h-16 bg-yellow-400/10 rounded-full blur-xl pointer-events-none" />
-          <div className="flex items-center justify-between text-white/40 text-[9px] font-black uppercase tracking-[0.2em] mb-2">
-            <span>PEAK_MMR_RATING</span>
+          <div className="flex items-center justify-between text-white/50 text-[10px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] mb-1.5 sm:mb-2">
+            <span>PEAK MMR</span>
             <Trophy className="w-3.5 h-3.5 text-yellow-400" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl sm:text-4xl font-black text-yellow-400 tracking-tighter tabular-nums leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+            <span className="text-2xl sm:text-4xl font-black text-yellow-400 tracking-tighter tabular-nums leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
               {leagueMetrics.highestMmr}
             </span>
-            <span className="text-[10px] font-black uppercase text-white/40 tracking-widest">MMR PTS</span>
+            <span className="text-[10px] font-black uppercase text-white/40 tracking-widest">PTS</span>
           </div>
           <div className="mt-2 h-1 w-full bg-white/5 rounded-full overflow-hidden">
             <div className="h-full bg-yellow-400 rounded-full shadow-[0_0_10px_rgba(250,204,21,0.8)]" style={{ width: `${Math.min(100, (leagueMetrics.highestMmr / 2000) * 100)}%` }} />
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-accent/30 bg-black/50 p-4 backdrop-blur-xl group hover:border-accent transition-all">
+        <div className="relative overflow-hidden rounded-2xl border border-accent/30 bg-black/50 p-3.5 sm:p-4 backdrop-blur-xl group hover:border-accent transition-all">
           <div className="absolute top-0 right-0 w-16 h-16 bg-accent/10 rounded-full blur-xl pointer-events-none" />
-          <div className="flex items-center justify-between text-white/40 text-[9px] font-black uppercase tracking-[0.2em] mb-2">
-            <span>LEAGUE_AVERAGE</span>
+          <div className="flex items-center justify-between text-white/50 text-[10px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] mb-1.5 sm:mb-2">
+            <span>RATA-RATA</span>
             <Gauge className="w-3.5 h-3.5 text-accent" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl sm:text-4xl font-black text-white tracking-tighter tabular-nums leading-none">
+            <span className="text-2xl sm:text-4xl font-black text-white tracking-tighter tabular-nums leading-none">
               {leagueMetrics.avgMmr}
             </span>
-            <span className="text-[10px] font-black uppercase text-accent tracking-widest">MMR MEAN</span>
+            <span className="text-[10px] font-black uppercase text-accent tracking-widest">MMR</span>
           </div>
           <div className="mt-2 h-1 w-full bg-white/5 rounded-full overflow-hidden">
             <div className="h-full bg-accent rounded-full shadow-[0_0_10px_rgba(100,255,218,0.8)]" style={{ width: `${Math.min(100, (leagueMetrics.avgMmr / 2000) * 100)}%` }} />
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-rose-500/30 bg-black/50 p-4 backdrop-blur-xl group hover:border-rose-500 transition-all">
+        <div className="relative overflow-hidden rounded-2xl border border-rose-500/30 bg-black/50 p-3.5 sm:p-4 backdrop-blur-xl group hover:border-rose-500 transition-all">
           <div className="absolute top-0 right-0 w-16 h-16 bg-rose-500/10 rounded-full blur-xl pointer-events-none" />
-          <div className="flex items-center justify-between text-white/40 text-[9px] font-black uppercase tracking-[0.2em] mb-2">
-            <span>OFFENSIVE_PAYLOAD</span>
+          <div className="flex items-center justify-between text-white/50 text-[10px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] mb-1.5 sm:mb-2">
+            <span>TOTAL GOL</span>
             <Flame className="w-3.5 h-3.5 text-rose-500" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl sm:text-4xl font-black text-white tracking-tighter tabular-nums leading-none">
+            <span className="text-2xl sm:text-4xl font-black text-white tracking-tighter tabular-nums leading-none">
               {leagueMetrics.totalGoals}
             </span>
             <span className="text-[10px] font-black uppercase text-rose-400 tracking-widest">GOALS</span>
@@ -334,41 +342,72 @@ export function PlayerList({ onEdit, isAdmin, withAdminCheck }: PlayerListProps)
         </div>
       </div>
 
-      {/* Cyberpunk Interactive Filter & View Controls */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 p-4 rounded-3xl border border-white/10 bg-black/60 backdrop-blur-2xl">
-        {/* Real-time Search Input */}
-        <div className="relative flex-1 max-w-md group/search">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within/search:text-primary transition-colors" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Pencarian atlet, klub, ID divisi..."
-            className="h-12 pl-11 pr-10 bg-black/50 border-white/10 focus:border-primary/60 text-xs font-bold text-white placeholder:text-white/30 rounded-2xl tracking-wider uppercase transition-all"
-          />
-          {searchQuery && (
+      {/* Sticky Mobile Liquid Glass Filter & View Controls */}
+      <div className="sticky top-[calc(56px+env(safe-area-inset-top))] z-30 md:static flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 md:gap-4 p-3 md:p-4 rounded-2xl md:rounded-3xl border border-white/15 md:border-white/10 liquid-glass-bar md:bg-black/60 shadow-2xl md:shadow-none">
+        <div className="flex items-center gap-2 flex-1">
+          {/* Real-time Search Input */}
+          <div className="relative flex-1 md:max-w-md group/search">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within/search:text-primary transition-colors" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari atlet atau klub..."
+              className="h-11 md:h-12 pl-10 pr-10 bg-black/50 border-white/10 focus:border-primary/60 text-base md:text-xs font-bold text-white placeholder:text-white/35 rounded-xl md:rounded-2xl tracking-wide transition-all"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => { triggerHaptic('light'); setSearchQuery(''); }}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-lg text-white/50 hover:text-white transition-colors"
+                aria-label="Hapus pencarian"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Mobile Compact View Mode Toggle */}
+          <div className="flex md:hidden items-center p-1 bg-black/60 border border-white/10 rounded-xl shrink-0">
             <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/40 hover:text-white transition-colors"
+              onClick={() => { triggerHaptic('light'); setViewMode('grid'); }}
+              className={cn(
+                "h-9 w-9 rounded-lg flex items-center justify-center transition-all",
+                viewMode === 'grid'
+                  ? "bg-primary text-black shadow-[0_0_15px_rgba(204,253,1,0.4)]"
+                  : "text-white/50 hover:text-white"
+              )}
+              aria-label="Tampilan Kartu"
             >
-              <X className="w-3.5 h-3.5" />
+              <LayoutGrid className="w-4 h-4" />
             </button>
-          )}
+            <button
+              onClick={() => { triggerHaptic('light'); setViewMode('table'); }}
+              className={cn(
+                "h-9 w-9 rounded-lg flex items-center justify-center transition-all",
+                viewMode === 'table'
+                  ? "bg-primary text-black shadow-[0_0_15px_rgba(204,253,1,0.4)]"
+                  : "text-white/50 hover:text-white"
+              )}
+              aria-label="Tampilan Tabel"
+            >
+              <ListOrdered className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Tier Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 md:pb-0">
           <button
-            onClick={() => setSelectedTier('ALL')}
+            onClick={() => { triggerHaptic('light'); setSelectedTier('ALL'); }}
             className={cn(
-              "px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all whitespace-nowrap flex items-center gap-2",
+              "min-h-[38px] px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all whitespace-nowrap flex items-center gap-2 shrink-0",
               selectedTier === 'ALL'
                 ? "bg-white text-black border-white shadow-[0_0_20px_rgba(255,255,255,0.4)]"
-                : "bg-white/5 text-white/50 border-white/10 hover:border-white/30 hover:text-white"
+                : "bg-white/5 text-white/60 border-white/10 hover:border-white/30 hover:text-white"
             )}
           >
             <span>ALL</span>
             <span className={cn(
-              "text-[9px] px-1.5 py-0.2 rounded-md font-mono",
+              "text-[10px] px-1.5 py-0.2 rounded-md font-mono",
               selectedTier === 'ALL' ? "bg-black text-white" : "bg-white/10 text-white/70"
             )}>
               {playersWithRanks.length}
@@ -381,17 +420,17 @@ export function PlayerList({ onEdit, isAdmin, withAdminCheck }: PlayerListProps)
             return (
               <button
                 key={t.id}
-                onClick={() => setSelectedTier(t.id)}
+                onClick={() => { triggerHaptic('light'); setSelectedTier(t.id); }}
                 className={cn(
-                  "px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all whitespace-nowrap flex items-center gap-2",
+                  "min-h-[38px] px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all whitespace-nowrap flex items-center gap-2 shrink-0",
                   isSelected
                     ? cn(t.bgBadge, "border-transparent")
-                    : cn("bg-white/5 border-white/10 hover:border-white/30 text-white/50 hover:", t.color)
+                    : cn("bg-white/5 border-white/10 hover:border-white/30 text-white/60 hover:", t.color)
                 )}
               >
                 <span>{t.title}</span>
                 <span className={cn(
-                  "text-[9px] px-1.5 py-0.2 rounded-md font-mono",
+                  "text-[10px] px-1.5 py-0.2 rounded-md font-mono",
                   isSelected ? "bg-black text-white" : "bg-white/10 text-white/70"
                 )}>
                   {count}
@@ -401,8 +440,8 @@ export function PlayerList({ onEdit, isAdmin, withAdminCheck }: PlayerListProps)
           })}
         </div>
 
-        {/* View Mode Toggle Switcher */}
-        <div className="flex items-center p-1 bg-black/60 border border-white/10 rounded-2xl shrink-0 self-end md:self-auto">
+        {/* Desktop View Mode Toggle Switcher */}
+        <div className="hidden md:flex items-center p-1 bg-black/60 border border-white/10 rounded-2xl shrink-0">
           <button
             onClick={() => setViewMode('grid')}
             className={cn(
@@ -431,6 +470,42 @@ export function PlayerList({ onEdit, isAdmin, withAdminCheck }: PlayerListProps)
           </button>
         </div>
       </div>
+
+      {/* MOBILE SPOTLIGHT TOP-3 HOLO CAROUSEL (when unfiltered) */}
+      {!searchQuery.trim() && selectedTier === 'ALL' && viewMode === 'grid' && topThreePlayers.length > 0 && (
+        <div className="md:hidden space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <Crown className="w-4 h-4 text-yellow-400" />
+              <span className="text-[11px] font-black uppercase tracking-[0.18em] text-white/90">
+                Top 3 Spotlight
+              </span>
+            </div>
+            <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider">
+              Geser &rarr;
+            </span>
+          </div>
+          <div className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-3 px-3 pb-2">
+            {topThreePlayers.map((player) => {
+              const tier = tiersConfig.find(tc => tc.id === player.tierId) || tiersConfig[0];
+              return (
+                <div key={player.id} className="w-[84vw] max-w-[330px] shrink-0 snap-center">
+                  <PlayerHoloCard
+                    player={player}
+                    team={player.teamId ? teamsById[player.teamId] : null}
+                    tier={tier}
+                    wonSeasons={hallOfFame?.filter(record => record.winnerPlayerId === player.id) || []}
+                    isAdmin={isAdmin}
+                    onEdit={onEdit}
+                    onDelete={confirmDelete}
+                    editLabel={t('edit_player_title')}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {allFilteredPlayers.length === 0 ? (
         <div className="w-full overflow-hidden rounded-3xl border border-white/10 bg-black/40 p-12 text-center backdrop-blur-xl">
@@ -468,8 +543,24 @@ export function PlayerList({ onEdit, isAdmin, withAdminCheck }: PlayerListProps)
                 </div>
               </div>
 
-              {/* Cards Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {/* Mobile Cards List: Refined PlayerMobilePod */}
+              <div className="md:hidden space-y-3">
+                {tier.players.map((player) => (
+                  <PlayerMobilePod
+                    key={player.id}
+                    player={player}
+                    team={player.teamId ? teamsById[player.teamId] : null}
+                    tier={tier}
+                    wonSeasons={hallOfFame?.filter(record => record.winnerPlayerId === player.id) || []}
+                    isAdmin={isAdmin}
+                    onEdit={onEdit}
+                    onDelete={confirmDelete}
+                  />
+                ))}
+              </div>
+
+              {/* Desktop Cards Grid */}
+              <div className="hidden md:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {tier.players.map((player) => (
                   <PlayerHoloCard
                     key={player.id}

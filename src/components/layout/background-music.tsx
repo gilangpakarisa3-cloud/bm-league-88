@@ -6,6 +6,7 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { useGlobalSeasonTheme } from '@/context/season-theme-context';
 import { useFirestore } from '@/firebase';
+import { triggerHaptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import {
   BGM_SETTINGS_COLLECTION,
@@ -125,6 +126,7 @@ export function BackgroundMusic() {
 
   const togglePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
+    triggerHaptic('light');
     if (!audioRef.current) return;
 
     if (isPlaying) {
@@ -150,24 +152,31 @@ export function BackgroundMusic() {
       size="icon"
       onClick={togglePlay}
       title={isPlaying ? 'Mute Background Music' : 'Play Background Music'}
-      style={{
-        backgroundColor: isPlaying ? `${theme.primaryHex}1a` : 'rgba(255, 255, 255, 0.03)',
-        borderColor: isPlaying ? `${theme.primaryHex}80` : 'rgba(255, 255, 255, 0.1)',
-        color: isPlaying ? theme.primaryHex : 'rgba(255, 255, 255, 0.7)',
-        boxShadow: isPlaying ? `0 0 15px ${theme.primaryHex}33` : undefined,
-      }}
+      aria-label={isPlaying ? 'Mute Background Music' : 'Play Background Music'}
+      style={
+        isPlaying
+          ? {
+              backgroundColor: `${theme.primaryHex}22`,
+              borderColor: `${theme.primaryHex}66`,
+              color: theme.primaryHex,
+              boxShadow: `0 0 14px ${theme.primaryHex}2e, inset 0 1px 0 rgba(255,255,255,0.2)`,
+            }
+          : undefined
+      }
       className={cn(
-        'h-10 w-10 sm:h-11 sm:w-11 rounded-2xl border transition-all hover:border-white/30 hover:brightness-125 group/music relative overflow-hidden shrink-0',
-        isPlaying && 'animate-pulse'
+        'h-9 w-9 md:h-11 md:w-11 rounded-full md:rounded-2xl border transition-all duration-200 ios-spring active:scale-90 hover:brightness-125 group/music relative overflow-hidden shrink-0',
+        isPlaying
+          ? ''
+          : 'border-transparent bg-transparent text-white/70 hover:text-white hover:bg-white/[0.08] md:bg-white/[0.03] md:border-white/10 md:hover:border-white/30'
       )}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex flex-col items-center justify-center">
         {isPlaying ? (
-          <Volume2 className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover/music:scale-110" />
+          <Volume2 className="h-[17px] w-[17px] md:h-5 md:w-5 transition-transform duration-300 group-hover/music:scale-110" />
         ) : (
-          <VolumeX className="h-4 w-4 sm:h-5 sm:w-5 opacity-60 transition-transform duration-300 group-hover/music:scale-110" />
+          <VolumeX className="h-[17px] w-[17px] md:h-5 md:w-5 opacity-65 transition-transform duration-300 group-hover/music:scale-110" />
         )}
-        <span className="text-[6px] font-black uppercase tracking-widest leading-none mt-0.5">
+        <span className="hidden md:block text-[6px] font-black uppercase tracking-widest leading-none mt-0.5">
           {isPlaying ? 'BGM' : 'OFF'}
         </span>
       </div>

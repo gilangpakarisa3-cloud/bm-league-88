@@ -43,7 +43,7 @@ export const PlayoffQualificationLegend = ({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:gap-2 pb-0.5 sm:pb-0">
             <div className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-md sm:rounded-lg bg-emerald-500/[0.08] border border-emerald-500/30 shadow-[0_0_8px_rgba(16,185,129,0.12)]">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)] animate-pulse shrink-0" />
               <span className="text-[9px] sm:text-[10px] font-black uppercase text-emerald-400 whitespace-nowrap">
@@ -81,7 +81,7 @@ export const PlayoffQualificationLegend = ({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:gap-2 pb-0.5 sm:pb-0">
             <div className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-md sm:rounded-lg bg-emerald-500/[0.08] border border-emerald-500/30 shadow-[0_0_8px_rgba(16,185,129,0.12)]">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)] animate-pulse shrink-0" />
               <span className="text-[9px] sm:text-[10px] font-black uppercase text-emerald-400 whitespace-nowrap">
@@ -109,7 +109,7 @@ export const PlayoffQualificationLegend = ({
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:gap-2 pb-0.5 sm:pb-0">
           <div className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-md sm:rounded-lg bg-emerald-500/[0.08] border border-emerald-500/30 shadow-[0_0_8px_rgba(16,185,129,0.12)]">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)] animate-pulse shrink-0" />
             <span className="text-[9px] sm:text-[10px] font-black uppercase text-emerald-400 whitespace-nowrap">
@@ -136,7 +136,7 @@ export const PlayoffQualificationLegend = ({
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:gap-2 pb-0.5 sm:pb-0">
           <div className={cn("inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-md sm:rounded-lg border shadow-sm", currentTheme.primaryBg, currentTheme.primaryBorder)}>
             <span className={cn("w-1.5 h-1.5 rounded-full animate-pulse shrink-0", currentTheme.primaryHex ? "shadow-sm" : "")} style={{ backgroundColor: currentTheme.primaryHex, boxShadow: `0 0 6px ${currentTheme.primaryHex}` }} />
             <span className={cn("text-[9px] sm:text-[10px] font-black uppercase  whitespace-nowrap", currentTheme.primaryText)}>
@@ -190,7 +190,7 @@ export const PlayoffQualificationLegend = ({
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:gap-2 pb-0.5 sm:pb-0">
         {(seasonType === 'Hybrid' || seasonType === 'Co-Op Hybrid') && (
           <>
             <div className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-md sm:rounded-lg bg-emerald-500/[0.08] border border-emerald-500/30 shadow-[0_0_8px_rgba(16,185,129,0.12)]">

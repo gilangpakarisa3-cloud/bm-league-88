@@ -2,7 +2,14 @@
 
 import { useMemo, useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+} from '@/components/ui/responsive-modal';
+import { triggerHaptic } from '@/lib/haptics';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import type { WithId, LeagueEntry, Match, Player, Team, Season, CoOpLeagueEntry } from '@/lib/types';
@@ -502,8 +509,8 @@ export function PlayerPerformanceDialog({
   const isDefendingChampion = (player.playerId || player.id) === defendingChampionId;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
+    <ResponsiveModal open={open} onOpenChange={onOpenChange}>
+      <ResponsiveModalContent
         onOpenAutoFocus={(e) => {
           // Prevent auto-focusing elements inside ScrollArea so dialog opens at scroll position 0
           e.preventDefault();
@@ -518,7 +525,8 @@ export function PlayerPerformanceDialog({
             });
           }
         }}
-        className={cn(
+        sheetClassName="h-[90dvh] max-h-[90dvh] p-0 overflow-hidden bg-black/95"
+        dialogClassName={cn(
           "!fixed !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2",
           "w-[95vw] sm:w-[92vw] max-w-4xl xl:max-w-5xl",
           "max-h-[92vh] flex flex-col",
@@ -531,7 +539,7 @@ export function PlayerPerformanceDialog({
           boxShadow: `0 25px 80px rgba(0,0,0,0.95), 0 0 45px ${primaryHex}20`
         }}
       >
-        <div className="relative flex flex-col h-full max-h-[90vh] overflow-hidden">
+        <div className="relative flex flex-col h-full max-h-[90dvh] overflow-hidden">
           {/* Top Accent Racing Tracer */}
           <div
             className="absolute top-0 left-0 right-0 h-[3px] z-30 pointer-events-none"
@@ -541,15 +549,40 @@ export function PlayerPerformanceDialog({
             }}
           />
 
+          {/* Mobile Sticky Athlete Mini-Bar */}
+          <div className="md:hidden sticky top-0 z-30 liquid-glass-bar border-b border-white/10 px-4 py-2.5 pr-14 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Avatar className="h-8 w-8 rounded-xl border border-white/20 shrink-0">
+                <AvatarImage src={displayLogo} alt={player.playerName} className="object-cover" referrerPolicy="no-referrer" />
+                <AvatarFallback className="bg-black/60 text-[10px] font-black">{player.playerName.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0">
+                <div className="text-xs font-black uppercase tracking-tight text-white truncate">{player.playerName}</div>
+                <div className="text-[10px] font-bold text-white/50 truncate">{displayTeamName}</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="px-2 py-0.5 rounded-lg bg-white/10 text-[10px] font-black text-white tabular-nums">
+                #{player.rank}
+              </span>
+              <span
+                className="px-2 py-0.5 rounded-lg text-[10px] font-black text-black tabular-nums"
+                style={{ backgroundColor: primaryHex, color: isCrimson ? '#fff' : '#000' }}
+              >
+                {masterInfoSummary.mmr} MMR
+              </span>
+            </div>
+          </div>
+
           {/* Scrollable Container with explicit Ref to ensure opening at the very top */}
           <div
             ref={scrollContainerRef}
-            className="flex-1 overflow-y-auto overflow-x-hidden p-5 sm:p-8 scrollbar-thin scrollbar-track-transparent"
+            className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] scrollbar-thin scrollbar-track-transparent"
             style={{ scrollbarColor: `${primaryHex}40 transparent` }}
           >
             <div className="relative">
               {/* Dossier Header: Cyber Athlete Profile with 4:3 Grid Composition */}
-              <DialogHeader className="relative z-10 text-left space-y-3 pb-2">
+              <ResponsiveModalHeader className="relative z-10 text-left space-y-3 pb-2 pr-0">
                 {/* Top Row: Roster Intel Tag with safe right-padding for Close button */}
                 <div className="flex items-center justify-between pr-12 sm:pr-14">
                   <div
@@ -633,16 +666,16 @@ export function PlayerPerformanceDialog({
 
                     {/* Player Name, Team, and Tactical Style */}
                     <div className="flex-1 min-w-0 flex flex-col items-center sm:items-start text-center sm:text-left space-y-1.5">
-                      <DialogTitle
+                      <ResponsiveModalTitle
                         className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight uppercase text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] leading-tight font-headline break-words w-full"
                         title={player.playerName}
                         suppressHydrationWarning
                       >
                         {player.playerName}
-                      </DialogTitle>
-                      <DialogDescription className="sr-only">
+                      </ResponsiveModalTitle>
+                      <ResponsiveModalDescription className="sr-only">
                         Profil dan telemetri performa atlet {player.playerName}
-                      </DialogDescription>
+                      </ResponsiveModalDescription>
 
                       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-0.5">
                         <div className="flex items-center gap-1.5 font-black text-white/80 uppercase tracking-wider text-[10px] sm:text-[10.5px] bg-white/[0.04] px-3 py-0.5 rounded-full border border-white/10 shadow-inner">
@@ -790,7 +823,7 @@ export function PlayerPerformanceDialog({
                   </div>
 
                 </div>
-              </DialogHeader>
+              </ResponsiveModalHeader>
 
               {/* Core Telemetry Display: Season Performance HUD (Opsi 2 Esports Cockpit) */}
               <div className="space-y-6 mt-6 relative z-10">
@@ -1250,7 +1283,14 @@ export function PlayerPerformanceDialog({
                 </div>
 
                 {/* Activity Section: RIWAYAT, SISA LAGA, TREN */}
-                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <Tabs
+                  value={activeTab}
+                  onValueChange={(val) => {
+                    triggerHaptic('light');
+                    setActiveTab(val);
+                  }}
+                  className="w-full"
+                >
                   <div className="flex justify-center mb-5">
                     <TabsList className="grid grid-cols-3 w-full h-11 sm:h-12 bg-black/80 p-1 border border-white/10 relative overflow-hidden backdrop-blur-2xl rounded-full shadow-lg">
                       {['history', 'upcoming', 'trend'].map((tab) => (
@@ -1320,7 +1360,7 @@ export function PlayerPerformanceDialog({
             </div>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
   );
 }

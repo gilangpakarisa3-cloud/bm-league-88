@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Crown, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { resolveEffectivePlayerMmr } from "@/lib/mmr";
+import { triggerHaptic } from "@/lib/haptics";
 
 type PodiumEntry = WithId<LeagueEntry> & {
   player?: WithId<Player>;
@@ -127,18 +128,22 @@ export const BroadcastPodium = React.memo(({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* #1 HERO SPOTLIGHT */}
           <div
-            onClick={() => onSelectPlayer(rank1)}
+            onClick={() => {
+              triggerHaptic('selection');
+              onSelectPlayer(rank1);
+            }}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
+                triggerHaptic('selection');
                 onSelectPlayer(rank1);
               }
             }}
             title={`Klik untuk melihat statistik lengkap ${rank1.playerName}`}
             className={cn(
-              "group/hero p-[1px] rounded-2xl transition-all duration-300 cursor-pointer select-none hover:-translate-y-0.5",
+              "group/hero p-[1px] rounded-2xl transition-all duration-300 ios-spring active:scale-[0.985] cursor-pointer select-none hover:-translate-y-0.5",
               challengers.length > 0 ? "lg:col-span-7" : "lg:col-span-12"
             )}
             style={{
@@ -367,9 +372,16 @@ export const BroadcastPodium = React.memo(({
             </div>
           </div>
 
-          {/* #2 & #3 CHALLENGER STACK */}
+          {/* #2 & #3 CHALLENGER STACK — Symmetric 2-Column Grid on Mobile, Vertical Stack on Desktop */}
           {challengers.length > 0 && (
-            <div className="lg:col-span-5 flex flex-col gap-3.5">
+            <div
+              className={cn(
+                "lg:col-span-5",
+                challengers.length >= 2
+                  ? "grid grid-cols-2 lg:flex lg:flex-col gap-2.5 sm:gap-3.5"
+                  : "flex flex-col gap-3.5"
+              )}
+            >
               {challengers.map((entry, index) => {
                 const isSecond = index === 0;
                 const ghostNum = isSecond ? '02' : '03';
@@ -387,22 +399,26 @@ export const BroadcastPodium = React.memo(({
                 return (
                   <div
                     key={entry.id}
-                    onClick={() => onSelectPlayer(entry)}
+                    onClick={() => {
+                      triggerHaptic('selection');
+                      onSelectPlayer(entry);
+                    }}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
+                        triggerHaptic('selection');
                         onSelectPlayer(entry);
                       }
                     }}
                     title={`Klik untuk melihat statistik lengkap ${entry.playerName}`}
                     className={cn(
-                      "group/sub relative flex-1 rounded-2xl border border-white/10 transition-all duration-300 p-4 overflow-hidden flex flex-col justify-between gap-3 cursor-pointer select-none hover:-translate-y-0.5 backdrop-blur-md",
+                      "group/sub relative flex-1 rounded-2xl border border-white/10 transition-all duration-300 ios-spring active:scale-[0.98] p-3 sm:p-4 overflow-hidden flex flex-col justify-between gap-2.5 sm:gap-3 cursor-pointer select-none hover:-translate-y-0.5 backdrop-blur-md min-w-0",
                       isSecond ? "hover:border-cyan-400/50" : "hover:border-amber-400/50"
                     )}
                     style={{
-                      background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 100%)',
+                      background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.012) 100%)',
                     }}
                   >
                     {/* Left Glowing Vertical Spine */}
@@ -417,7 +433,7 @@ export const BroadcastPodium = React.memo(({
 
                     {/* Ghost Rank Number (02 / 03) */}
                     <div
-                      className="absolute right-2.5 -top-3 text-6xl font-black italic select-none pointer-events-none font-headline"
+                      className="absolute right-2 -top-2 sm:right-2.5 sm:-top-3 text-5xl sm:text-6xl font-black italic select-none pointer-events-none font-headline"
                       style={{
                         background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.01) 82%)',
                         WebkitBackgroundClip: 'text',
@@ -427,8 +443,69 @@ export const BroadcastPodium = React.memo(({
                       {ghostNum}
                     </div>
 
-                    {/* Identity + Points Row */}
-                    <div className="flex items-center gap-3 pl-2 relative z-10">
+                    {/* MOBILE COMPACT POD LAYOUT (< sm) — Designed for crisp 2-Column Symmetry */}
+                    <div className="flex sm:hidden flex-col gap-2 pl-1.5 relative z-10 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <div className="relative w-9 h-9 rounded-xl p-0.5 bg-white/[0.06] border border-white/15 shrink-0 flex items-center justify-center">
+                            <Avatar className="w-full h-full rounded-[9px]">
+                              <AvatarImage
+                                src={entry.logoUrl || undefined}
+                                alt={entry.playerName}
+                                className="object-cover"
+                                referrerPolicy="no-referrer"
+                              />
+                              <AvatarFallback className="bg-black/80 rounded-[9px] text-white/50">
+                                <User className="w-3.5 h-3.5" />
+                              </AvatarFallback>
+                            </Avatar>
+                            {isChamp && (
+                              <div className="absolute -top-1 -left-1 w-3.5 h-3.5 rounded bg-gradient-to-br from-yellow-300 via-amber-500 to-yellow-600 p-[1px] flex items-center justify-center border border-black">
+                                <div className="w-full h-full rounded-[2px] bg-black/85 flex items-center justify-center">
+                                  <Crown className="w-2 h-2 text-amber-400 fill-amber-400" />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                          <span
+                            className={cn(
+                              "px-1.5 py-0.5 rounded-md text-[10px] font-black font-headline tracking-wider border",
+                              isSecond
+                                ? "bg-cyan-400/15 text-cyan-300 border-cyan-400/35"
+                                : "bg-amber-400/15 text-amber-300 border-amber-400/35"
+                            )}
+                          >
+                            #{entry.rank}
+                          </span>
+                        </div>
+
+                        <div className="text-right shrink-0">
+                          <div className="font-headline text-2xl font-black text-white leading-none tabular-nums">
+                            {entry.points}
+                          </div>
+                          <div
+                            className={cn(
+                              "text-[10px] font-bold mt-0.5 tabular-nums",
+                              gap === 0 ? "text-emerald-400" : "text-rose-400"
+                            )}
+                          >
+                            {gapText}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="font-ti text-[13px] font-black uppercase text-white tracking-tight truncate leading-snug">
+                          {entry.playerName}
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-semibold truncate">
+                          {teamName}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* TABLET & DESKTOP HORIZONTAL ROW (sm: and up — 100% Preserved) */}
+                    <div className="hidden sm:flex items-center gap-3 pl-2 relative z-10">
                       <div className="relative w-11 h-11 rounded-xl p-1 bg-white/[0.05] border border-white/10 shrink-0 flex items-center justify-center transition-transform duration-300 group-hover/sub:scale-105">
                         <Avatar className="w-full h-full rounded-lg">
                           <AvatarImage
@@ -494,7 +571,7 @@ export const BroadcastPodium = React.memo(({
                     </div>
 
                     {/* Glowing Chase Progress Bar */}
-                    <div className="pl-2 relative z-10 flex items-center gap-2.5">
+                    <div className="pl-1.5 sm:pl-2 relative z-10 flex items-center gap-2">
                       <div className="h-1.5 flex-1 rounded-full bg-white/[0.07] overflow-hidden">
                         <div
                           className={cn(
@@ -508,7 +585,7 @@ export const BroadcastPodium = React.memo(({
                       </div>
                       <span
                         className={cn(
-                          "text-[11px] font-mono tabular-nums shrink-0",
+                          "text-[10px] sm:text-[11px] font-mono font-bold tabular-nums shrink-0",
                           entry.goalDifference > 0
                             ? "text-emerald-400"
                             : entry.goalDifference < 0

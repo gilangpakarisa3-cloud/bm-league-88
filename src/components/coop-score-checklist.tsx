@@ -3,6 +3,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { Zap, Shield, Lock, CheckCircle2, Binary } from 'lucide-react';
 import { Badge } from './ui/badge';
+import { triggerHaptic } from '@/lib/haptics';
 import type { TISeasonTheme } from '@/lib/season-theme';
 
 interface CoopScoreChecklistProps {
@@ -87,23 +88,24 @@ export function CoopScoreChecklist({ player1Name, player2Name, winners, onWinner
                       </div>
                       
                       {isDisabled ? (
-                          <Badge variant="outline" className="h-5 text-[7px] border-white/10 text-white/20 uppercase font-black tracking-widest bg-black/20">
-                              <Lock className="w-2.5 h-2.5 mr-1" /> Terminated
+                          <Badge variant="outline" className="h-5 text-[9.5px] border-white/10 text-white/30 uppercase font-black tracking-wider bg-black/20">
+                              <Lock className="w-2.5 h-2.5 mr-1" /> Selesai 2-0
                           </Badge>
                       ) : currentWinner ? (
                           <Badge 
-                              className="h-5 text-[7px] text-black uppercase font-black tracking-widest shadow-lg"
+                              className="h-5 text-[9.5px] text-black uppercase font-black tracking-wider shadow-lg"
                               style={{
                                   backgroundColor: primaryHex,
+                                  color: theme?.themeKey === 'crimson' ? '#ffffff' : '#000000',
                                   boxShadow: `0 0 10px ${primaryHex}4D`
                               }}
                           >
-                              <CheckCircle2 className="w-2.5 h-2.5 mr-1" /> Verified
+                              <CheckCircle2 className="w-2.5 h-2.5 mr-1" /> Terkunci
                           </Badge>
                       ) : (
                           <div className="flex items-center gap-1.5 animate-pulse">
                               <Zap className="w-2.5 h-2.5" style={{ color: primaryHex, fill: primaryHex }} />
-                              <span className="text-[7px] font-black uppercase tracking-widest" style={{ color: `${primaryHex}99` }}>Awaiting Signal</span>
+                              <span className="text-[9.5px] font-black uppercase tracking-wider" style={{ color: `${primaryHex}cc` }}>Pilih Pemenang</span>
                           </div>
                       )}
                   </CardHeader>
@@ -119,11 +121,14 @@ export function CoopScoreChecklist({ player1Name, player2Name, winners, onWinner
                                   <button
                                       key={p.id}
                                       type="button"
-                                      onClick={() => onWinnerChange(i, p.id)}
+                                      onClick={() => {
+                                          triggerHaptic('selection');
+                                          onWinnerChange(i, p.id);
+                                      }}
                                       disabled={isDisabled}
                                       className={cn(
-                                          "flex flex-col items-center gap-2.5 p-3.5 min-h-[72px] rounded-2xl border-2 transition-all duration-300 group/btn relative overflow-hidden active:scale-95",
-                                          !isSelected && "bg-white/[0.03] border-white/5 hover:bg-white/10 hover:border-white/30"
+                                          "flex flex-col items-center gap-2 p-3 min-h-[68px] rounded-2xl border-2 transition-all duration-200 ios-spring group/btn relative overflow-hidden active:scale-95",
+                                          !isSelected && "bg-white/[0.03] border-white/10 hover:bg-white/10 hover:border-white/30"
                                       )}
                                       style={isSelected ? {
                                           backgroundColor: `${primaryHex}1A`,

@@ -5,13 +5,13 @@ import { TeamList } from '@/components/team-list';
 import { TeamForm } from '@/components/team-form';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalFooter,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+} from "@/components/ui/responsive-modal";
 import { PlusCircle, Lock, Unlock, Shield, LayoutGrid, KeyRound, Scan, Zap, Activity, Binary } from 'lucide-react';
 import type { Team, WithId } from '@/lib/types';
 import { Input } from '@/components/ui/input';
@@ -80,7 +80,7 @@ export default function TeamsPage() {
 
 
   return (
-    <div className="max-w-[92rem] mx-auto px-2 sm:px-4 py-8 relative">
+    <div className="max-w-[92rem] mx-auto px-3 sm:px-4 py-4 sm:py-8 relative">
       {/* Background decorative glows */}
       <div
         className="absolute top-0 left-0 -z-10 w-[300px] sm:w-[600px] h-[300px] sm:h-[600px] rounded-full blur-[100px] sm:blur-[150px] pointer-events-none opacity-15 transition-all duration-700"
@@ -91,8 +91,13 @@ export default function TeamsPage() {
         style={{ backgroundColor: theme.secondaryHex || theme.primaryHex }}
       />
 
-      <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 space-y-8 sm:space-y-12">
-        <div className="flex flex-col md:flex-row justify-between items-stretch gap-4 sm:gap-6 min-h-[140px] sm:min-h-[180px]">
+      <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 space-y-5 sm:space-y-12">
+        {/* Mobile Live Status Strip */}
+        <div className="md:hidden">
+          <LiveClock />
+        </div>
+
+        <div className="flex flex-col md:flex-row justify-between items-stretch gap-4 sm:gap-6 min-h-[120px] sm:min-h-[180px]">
           <div className="flex flex-col justify-center space-y-3 sm:space-y-4 flex-1 w-full py-6 sm:py-10 px-4 sm:px-10 relative overflow-hidden bg-[#0a0d14] backdrop-blur-3xl border border-white/10 rounded-2xl sm:rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.8)] transition-all duration-500">
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
               <div className="space-y-3">
@@ -158,7 +163,7 @@ export default function TeamsPage() {
               </div>
             </div>
           </div>
-          <div className="w-full md:w-[380px] lg:w-[420px] flex items-stretch shrink-0"><LiveClock className="h-full" /></div>
+          <div className="hidden md:flex w-full md:w-[380px] lg:w-[420px] items-stretch shrink-0"><LiveClock className="h-full" /></div>
         </div>
 
         {/* AERODYNAMIC CONTROLS BAR */}
@@ -239,42 +244,48 @@ export default function TeamsPage() {
           <TeamList onEdit={handleEdit} isAdmin={isAdmin} withAdminCheck={withAdminCheck} />
         </div>
 
-        <Dialog open={dialogOpen} onOpenChange={handleDialogClose}>
-          <DialogContent className="max-w-xl border border-primary/40 p-0 overflow-hidden bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_80px_rgba(204,253,1,0.15)] transition-all">
-            <DialogHeader className="p-6 sm:p-8 border-b border-white/10 bg-black/40 shrink-0">
+        <ResponsiveModal open={dialogOpen} onOpenChange={handleDialogClose}>
+          <ResponsiveModalContent
+            dialogClassName="max-w-xl border border-primary/40 p-0 overflow-hidden bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_80px_rgba(204,253,1,0.15)] transition-all"
+            sheetClassName="p-0 overflow-hidden pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+          >
+            <ResponsiveModalHeader className="p-5 sm:p-8 border-b border-white/10 bg-black/40 shrink-0 pr-12 sm:pr-8">
               <div className="flex items-center gap-3 text-primary mb-1">
                 <div className="p-2.5 bg-primary/10 rounded-2xl border border-primary/30">
                   <Shield className="w-6 h-6" />
                 </div>
-                <DialogTitle className="text-2xl font-black tracking-tight uppercase pr-4">
+                <ResponsiveModalTitle className="text-xl sm:text-2xl font-black tracking-tight uppercase pr-4">
                   {editingTeam ? t('edit_team_title') : t('add_new_team')}
-                </DialogTitle>
+                </ResponsiveModalTitle>
               </div>
-              <DialogDescription className="text-[10px] font-bold text-white/50 uppercase tracking-wider">
+              <ResponsiveModalDescription className="text-[10px] font-bold text-white/50 uppercase tracking-wider">
                 {editingTeam ? t('edit_team_desc', { teamName: editingTeam.name }) : t('add_team_desc')}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="p-6 sm:p-8">
+              </ResponsiveModalDescription>
+            </ResponsiveModalHeader>
+            <div className="p-5 sm:p-8">
               <TeamForm team={editingTeam} onSave={handleDialogClose} />
             </div>
-          </DialogContent>
-        </Dialog>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
 
-        <Dialog open={passwordPrompt.open} onOpenChange={(isOpen) => !isOpen && setPasswordPrompt({ open: false })}>
-          <DialogContent className="max-w-[calc(100vw-32px)] sm:max-w-md border border-primary/40 bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_100px_rgba(204,253,1,0.2)] p-6 sm:p-8">
-            <DialogHeader className="space-y-3">
+        <ResponsiveModal open={passwordPrompt.open} onOpenChange={(isOpen) => !isOpen && setPasswordPrompt({ open: false })}>
+          <ResponsiveModalContent
+            dialogClassName="max-w-[calc(100vw-32px)] sm:max-w-md border border-primary/40 bg-[#0A192F]/95 backdrop-blur-3xl rounded-3xl shadow-[0_0_100px_rgba(204,253,1,0.2)] p-6 sm:p-8"
+            sheetClassName="p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+          >
+            <ResponsiveModalHeader className="space-y-3">
               <div className="flex items-center gap-4 text-primary mb-1">
                 <div className="p-3 bg-primary/10 rounded-2xl border border-primary/30">
                   <KeyRound className="w-8 h-8" />
                 </div>
                 <div className="text-left">
-                  <DialogTitle className="text-2xl font-black tracking-tight uppercase leading-none">{t('admin_auth')}</DialogTitle>
+                  <ResponsiveModalTitle className="text-xl sm:text-2xl font-black tracking-tight uppercase leading-none">{t('admin_auth')}</ResponsiveModalTitle>
                   <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary/70 mt-1">Status: Restricted_Access</p>
                 </div>
               </div>
-              <DialogDescription className="font-bold text-white/50 uppercase tracking-wider text-[10px] text-left border-l-2 border-white/10 pl-3.5">{t('admin_auth_desc')}</DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-6 py-6">
+              <ResponsiveModalDescription className="font-bold text-white/50 uppercase tracking-wider text-[10px] text-left border-l-2 border-white/10 pl-3.5">{t('admin_auth_desc')}</ResponsiveModalDescription>
+            </ResponsiveModalHeader>
+            <div className="grid gap-5 py-5">
               <div className="space-y-2">
                 <Label htmlFor="password-input" className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/70 ml-1">ENCRYPTED_KEY_TRANSMISSION</Label>
                 <div className="relative group/input">
@@ -282,14 +293,14 @@ export default function TeamsPage() {
                 </div>
               </div>
             </div>
-            <DialogFooter>
+            <ResponsiveModalFooter>
               <Button onClick={handlePasswordCheck} className="w-full h-14 font-black tracking-[0.25em] text-base uppercase rounded-2xl shadow-xl shadow-primary/25 text-black bg-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-3">
                 <Scan className="w-5 h-5" />
                 {t('unlock')}
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </ResponsiveModalFooter>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
 
       </div>
     </div>

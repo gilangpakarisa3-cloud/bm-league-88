@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { resolveLogo } from "@/lib/logo-utils";
 import { getSeasonTheme } from "@/lib/season-theme";
+import { triggerHaptic } from "@/lib/haptics";
 import { SingleTable } from "./league/single-table";
 import { LeagueTableSkeleton } from "./league/league-table-skeleton";
 import { PlayoffQualificationLegend } from "./league/playoff-qualification-legend";
@@ -206,59 +207,107 @@ export function LeagueTable({
   
   const isSeasonCoop = (seasonType === 'Co-Op' || seasonType === 'Co-Op Hybrid') && (!isMultiDivisionActive || selectedDivision === 'div-1');
 
+  const handleTabSwitch = (tab: string) => {
+    triggerHaptic('selection');
+    onTabChange?.(tab);
+  };
+
+  const renderShareButton = () => {
+    if (activeTab === 'playoff') {
+      return (
+        <Button
+          type="button"
+          onClick={() => {
+            triggerHaptic('light');
+            setIsShareKnockoutOpen(true);
+          }}
+          title="Share Bagan"
+          className="h-10 w-10 sm:w-auto sm:h-12 px-0 sm:px-5 rounded-xl sm:rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider bg-amber-400 hover:bg-amber-300 text-black shadow-[0_0_15px_rgba(251,191,36,0.25)] transition-all flex items-center justify-center gap-2 border border-amber-300/60 active:scale-95 shrink-0"
+        >
+          <Share2 className="w-4 h-4 shrink-0" />
+          <span className="hidden sm:inline">Share Bagan</span>
+        </Button>
+      );
+    }
+
+    return (
+      <Button
+        type="button"
+        onClick={() => {
+          triggerHaptic('light');
+          setIsShareStandingsOpen(true);
+        }}
+        title="Share Klasemen"
+        className="h-10 w-10 sm:w-auto sm:h-12 px-0 sm:px-5 rounded-xl sm:rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 border active:scale-95 shrink-0"
+        style={{
+          backgroundColor: theme.primaryHex,
+          color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
+          borderColor: `${theme.primaryHex}60`,
+          boxShadow: `0 0 15px ${theme.glowRgba}`,
+        }}
+      >
+        <Share2 className="w-4 h-4 shrink-0" />
+        <span className="hidden sm:inline">Share Klasemen</span>
+      </Button>
+    );
+  };
+
   return (
     <div className={cn(
-        "w-full overflow-hidden rounded-2xl sm:rounded-[2.5rem] border bg-gradient-to-b from-black/95 via-black/90 to-[#070B14]/95 backdrop-blur-3xl relative aero-card transition-all duration-500",
+        "w-full overflow-visible md:overflow-hidden rounded-[24px] sm:rounded-[2.5rem] border bg-gradient-to-b from-black/95 via-black/90 to-[#070B14]/95 backdrop-blur-3xl relative aero-card transition-all duration-500",
         theme.tableCardBorder,
         theme.tableCardGlow
     )}>
         {/* Top Accent TI Theme Tracer */}
-        <div className={cn("absolute top-0 left-0 right-0 h-[2.5px] z-20 pointer-events-none", theme.tableTopTracer)} />
+        <div className={cn("absolute top-0 left-4 right-4 md:left-0 md:right-0 h-[2.5px] z-20 pointer-events-none rounded-full", theme.tableTopTracer)} />
 
         {/* Multi-Division Auto-Merge Notification Banner */}
         {hasDivisions && (isMerged || (div2Entries.length > 0 && div2Entries.length <= 2)) && (
-          <div className="p-3 sm:p-4 bg-amber-500/[0.08] border-b border-amber-500/30 flex items-center justify-between gap-3 text-amber-300">
+          <div className="p-3 sm:p-4 rounded-t-[24px] md:rounded-none bg-amber-500/[0.08] border-b border-amber-500/30 flex items-center justify-between gap-3 text-amber-300">
             <div className="flex items-center gap-2.5">
               <Info className="w-4 h-4 shrink-0 text-amber-400 animate-pulse" />
-              <span className="text-[10px] sm:text-xs font-mono font-bold">
+              <span className="text-[11px] sm:text-xs font-mono font-bold">
                 REGULASI MULTI-DIVISI: Divisi 2 dimerge ke Divisi 1 karena peserta &lt; 3 atlet ({div2Entries.length || 0} atlet). Seluruh peserta bertanding di Divisi 1.
               </span>
             </div>
-            <Badge variant="outline" className="border-amber-400/40 bg-amber-400/10 text-amber-300 text-[8px] font-mono uppercase tracking-wider shrink-0 hidden sm:inline-flex">
+            <Badge variant="outline" className="border-amber-400/40 bg-amber-400/10 text-amber-300 text-[9px] font-mono uppercase tracking-wider shrink-0 hidden sm:inline-flex">
               MERGED TO DIV 1
             </Badge>
           </div>
         )}
 
-        {/* Multi-Division Switcher Pill Dock (Opsi 1) */}
+        {/* Sticky Mobile Division Segmented Control (iOS 18 Liquid Glass Bar on Mobile) */}
         {isMultiDivisionActive && (
-          <div className="p-3 sm:p-4 bg-gradient-to-r from-black via-white/[0.02] to-black border-b border-white/10 flex flex-col items-center justify-center gap-2.5">
-            <div className="flex items-center p-1 rounded-2xl bg-white/[0.04] border border-white/10 w-full sm:w-auto gap-1.5 shadow-inner">
+          <div className="sticky top-[calc(56px+env(safe-area-inset-top))] md:static z-30 p-2.5 sm:p-4 rounded-t-[24px] md:rounded-none liquid-glass-bar md:bg-gradient-to-r md:from-black md:via-white/[0.02] md:to-black border-b border-white/10 flex flex-col items-center justify-center gap-1.5 sm:gap-2.5">
+            <div className="flex items-center p-1 rounded-2xl bg-white/[0.05] border border-white/10 w-full sm:w-auto gap-1 sm:gap-1.5 shadow-inner">
               <button
                 type="button"
-                onClick={() => setSelectedDivision('div-1')}
+                onClick={() => {
+                  triggerHaptic('selection');
+                  setSelectedDivision('div-1');
+                }}
                 style={
                   selectedDivision === 'div-1'
                     ? {
                         backgroundColor: theme.primaryHex,
-                        color: '#000000',
+                        color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
                         borderColor: theme.primaryHex,
-                        boxShadow: `0 0 25px ${theme.glowRgba || theme.primaryHex}`,
+                        boxShadow: `0 0 20px ${theme.glowRgba || theme.primaryHex}`,
                       }
                     : undefined
                 }
                 className={cn(
-                  "flex-1 sm:flex-initial h-10 sm:h-12 px-4 sm:px-6 rounded-xl font-headline font-black text-xs uppercase tracking-wider  flex items-center justify-center gap-2 transition-all border cursor-pointer",
+                  "flex-1 sm:flex-initial h-9 sm:h-12 px-3.5 sm:px-6 rounded-xl font-headline font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all ios-spring active:scale-[0.98] border cursor-pointer",
                   selectedDivision === 'div-1'
                     ? ""
-                    : "bg-transparent text-white/50 border-transparent hover:text-white hover:bg-white/[0.04]"
+                    : "bg-transparent text-white/55 border-transparent hover:text-white hover:bg-white/[0.04]"
                 )}
               >
-                <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                <span>{activeSeason?.division1Name || 'DIVISI 1'}</span>
+                <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span className="truncate">{activeSeason?.division1Name || 'DIVISI 1'}</span>
                 <span className={cn(
-                  "text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-full",
-                  selectedDivision === 'div-1' ? "bg-black/25 text-black" : "bg-white/10 text-white/50"
+                  "text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full",
+                  selectedDivision === 'div-1' ? "bg-black/25 text-current" : "bg-white/10 text-white/55"
                 )}>
                   {div1Entries.length}
                 </span>
@@ -266,36 +315,39 @@ export function LeagueTable({
 
               <button
                 type="button"
-                onClick={() => setSelectedDivision('div-2')}
+                onClick={() => {
+                  triggerHaptic('selection');
+                  setSelectedDivision('div-2');
+                }}
                 style={
                   selectedDivision === 'div-2'
                     ? {
                         backgroundColor: theme.secondaryHex || '#22D3EE',
                         color: '#000000',
                         borderColor: theme.secondaryHex || '#22D3EE',
-                        boxShadow: `0 0 25px ${theme.secondaryHex ? `${theme.secondaryHex}80` : 'rgba(34,211,238,0.45)'}`,
+                        boxShadow: `0 0 20px ${theme.secondaryHex ? `${theme.secondaryHex}80` : 'rgba(34,211,238,0.45)'}`,
                       }
                     : undefined
                 }
                 className={cn(
-                  "flex-1 sm:flex-initial h-10 sm:h-12 px-4 sm:px-6 rounded-xl font-headline font-black text-xs uppercase tracking-wider  flex items-center justify-center gap-2 transition-all border cursor-pointer",
+                  "flex-1 sm:flex-initial h-9 sm:h-12 px-3.5 sm:px-6 rounded-xl font-headline font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all ios-spring active:scale-[0.98] border cursor-pointer",
                   selectedDivision === 'div-2'
                     ? ""
-                    : "bg-transparent text-white/50 border-transparent hover:text-white hover:bg-white/[0.04]"
+                    : "bg-transparent text-white/55 border-transparent hover:text-white hover:bg-white/[0.04]"
                 )}
               >
-                <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                <span>{activeSeason?.division2Name || 'DIVISI 2'}</span>
+                <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span className="truncate">{activeSeason?.division2Name || 'DIVISI 2'}</span>
                 <span className={cn(
-                  "text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-full",
-                  selectedDivision === 'div-2' ? "bg-black/25 text-black" : "bg-white/10 text-white/50"
+                  "text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full",
+                  selectedDivision === 'div-2' ? "bg-black/25 text-black" : "bg-white/10 text-white/55"
                 )}>
                   {div2Entries.length}
                 </span>
               </button>
             </div>
 
-            <div className="flex items-center justify-center gap-2 text-[9px] font-mono text-white/40 uppercase tracking-widest px-2 text-center">
+            <div className="hidden sm:flex items-center justify-center gap-2 text-[9px] font-mono text-white/40 uppercase tracking-widest px-2 text-center">
               <Zap className={cn("w-3 h-3 animate-pulse", theme.primaryText)} />
               <span>SISTEM 2 DIVISI // {selectedDivision === 'div-1' ? (activeSeason?.division1Name || 'DIVISI 1') : (activeSeason?.division2Name || 'DIVISI 2')}</span>
             </div>
@@ -318,48 +370,25 @@ export function LeagueTable({
         )}
         
         {isSeasonCoop ? (
-             <Tabs value={activeTab} onValueChange={onTabChange} className="w-full">
-                <div className="p-2 sm:p-3.5 bg-gradient-to-r from-black/95 via-black/80 to-black/95 border-b border-white/10 backdrop-blur-3xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
-                  <TabsList className={cn("grid flex-1 h-10 sm:h-12 p-1 bg-white/[0.03] border border-white/10 rounded-xl sm:rounded-full backdrop-blur-2xl gap-1 sm:gap-1.5", isCoopHybrid ? "grid-cols-3" : "grid-cols-2")}>
-                      <TabsTrigger value="standings" className={cn("relative h-full font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[10px] sm:text-xs  transition-all duration-300 rounded-lg sm:rounded-full text-white/50 hover:text-white px-2", theme.tabsActiveBg)}>
+             <Tabs value={activeTab} onValueChange={handleTabSwitch} className="w-full">
+                <div className={cn(
+                  "p-2.5 sm:p-3.5 liquid-glass-bar md:bg-gradient-to-r md:from-black/95 md:via-black/80 md:to-black/95 border-b border-white/10 flex flex-row items-center justify-between gap-2 sm:gap-3 z-20",
+                  !isMultiDivisionActive && "sticky top-[calc(56px+env(safe-area-inset-top))] md:static"
+                )}>
+                  <TabsList className={cn("grid flex-1 h-10 sm:h-12 p-1 bg-white/[0.04] border border-white/10 rounded-xl sm:rounded-full backdrop-blur-2xl gap-1 sm:gap-1.5", isCoopHybrid ? "grid-cols-3" : "grid-cols-2")}>
+                      <TabsTrigger value="standings" className={cn("relative h-full font-black uppercase tracking-wider sm:tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 rounded-lg sm:rounded-full text-white/55 hover:text-white px-2", theme.tabsActiveBg)}>
                           <span className="flex items-center justify-center gap-1.5 sm:gap-2"><Scan className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /><span className="truncate">Klasemen</span></span>
                       </TabsTrigger>
-                      <TabsTrigger value="topskor" className={cn("relative h-full font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[10px] sm:text-xs  transition-all duration-300 rounded-lg sm:rounded-full text-white/50 hover:text-white px-2", theme.tabsActiveTopSkor)}>
+                      <TabsTrigger value="topskor" className={cn("relative h-full font-black uppercase tracking-wider sm:tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 rounded-lg sm:rounded-full text-white/55 hover:text-white px-2", theme.tabsActiveTopSkor)}>
                           <span className="flex items-center justify-center gap-1.5 sm:gap-2"><Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /><span className="truncate">Top Skor</span></span>
                       </TabsTrigger>
                       {isCoopHybrid && (
-                          <TabsTrigger value="playoff" className={cn("relative h-full font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[10px] sm:text-xs  transition-all duration-300 rounded-lg sm:rounded-full text-white/50 hover:text-white px-2", theme.tabsActivePlayoff)}>
+                          <TabsTrigger value="playoff" className={cn("relative h-full font-black uppercase tracking-wider sm:tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 rounded-lg sm:rounded-full text-white/55 hover:text-white px-2", theme.tabsActivePlayoff)}>
                               <span className="flex items-center justify-center gap-1.5 sm:gap-2"><Swords className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /><span className="truncate">Playoff</span></span>
                           </TabsTrigger>
                       )}
                   </TabsList>
-                  <div className="flex items-center gap-2 shrink-0 justify-end">
-                    {activeTab === 'playoff' ? (
-                      <Button
-                        type="button"
-                        onClick={() => setIsShareKnockoutOpen(true)}
-                        className="w-full sm:w-auto h-9 sm:h-12 px-3 sm:px-5 rounded-lg sm:rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider bg-amber-400 hover:bg-amber-300 text-black shadow-[0_0_15px_rgba(251,191,36,0.25)] transition-all flex items-center justify-center gap-2 border border-amber-300/60 active:scale-95"
-                      >
-                        <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                        <span>Share Bagan</span>
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        onClick={() => setIsShareStandingsOpen(true)}
-                        className="w-full sm:w-auto h-9 sm:h-12 px-3 sm:px-5 rounded-lg sm:rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 border active:scale-95"
-                        style={{
-                          backgroundColor: theme.primaryHex,
-                          color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
-                          borderColor: `${theme.primaryHex}60`,
-                          boxShadow: `0 0 15px ${theme.glowRgba}`,
-                        }}
-                      >
-                        <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                        <span>Share Klasemen</span>
-                      </Button>
-                    )}
-                  </div>
+                  {renderShareButton()}
                 </div>
                 <TabsContent value="standings" className="mt-0">
                   <SingleTable 
@@ -416,46 +445,23 @@ export function LeagueTable({
              </Tabs>
         ) : (
             isSingleHybrid ? (
-                <Tabs value={activeTab} onValueChange={onTabChange} className="w-full">
-                    <div className="p-2 sm:p-3.5 bg-gradient-to-r from-black/95 via-black/80 to-black/95 border-b border-white/10 backdrop-blur-3xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
-                      <TabsList className="grid flex-1 grid-cols-3 h-10 sm:h-12 p-1 bg-white/[0.03] border border-white/10 rounded-xl sm:rounded-full backdrop-blur-2xl gap-1 sm:gap-1.5">
-                          <TabsTrigger value="standings" className={cn("relative h-full font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[10px] sm:text-xs  transition-all duration-300 rounded-lg sm:rounded-full text-white/50 hover:text-white px-2", theme.tabsActiveBg)}>
+                <Tabs value={activeTab} onValueChange={handleTabSwitch} className="w-full">
+                    <div className={cn(
+                      "p-2.5 sm:p-3.5 liquid-glass-bar md:bg-gradient-to-r md:from-black/95 md:via-black/80 md:to-black/95 border-b border-white/10 flex flex-row items-center justify-between gap-2 sm:gap-3 z-20",
+                      !isMultiDivisionActive && "sticky top-[calc(56px+env(safe-area-inset-top))] md:static"
+                    )}>
+                      <TabsList className="grid flex-1 grid-cols-3 h-10 sm:h-12 p-1 bg-white/[0.04] border border-white/10 rounded-xl sm:rounded-full backdrop-blur-2xl gap-1 sm:gap-1.5">
+                          <TabsTrigger value="standings" className={cn("relative h-full font-black uppercase tracking-wider sm:tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 rounded-lg sm:rounded-full text-white/55 hover:text-white px-2", theme.tabsActiveBg)}>
                               <span className="flex items-center justify-center gap-1.5 sm:gap-2"><Scan className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /><span className="truncate">Klasemen</span></span>
                           </TabsTrigger>
-                          <TabsTrigger value="topskor" className={cn("relative h-full font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[10px] sm:text-xs  transition-all duration-300 rounded-lg sm:rounded-full text-white/50 hover:text-white px-2", theme.tabsActiveTopSkor)}>
+                          <TabsTrigger value="topskor" className={cn("relative h-full font-black uppercase tracking-wider sm:tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 rounded-lg sm:rounded-full text-white/55 hover:text-white px-2", theme.tabsActiveTopSkor)}>
                               <span className="flex items-center justify-center gap-1.5 sm:gap-2"><Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /><span className="truncate">Top Skor</span></span>
                           </TabsTrigger>
-                          <TabsTrigger value="playoff" className={cn("relative h-full font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[10px] sm:text-xs  transition-all duration-300 rounded-lg sm:rounded-full text-white/50 hover:text-white px-2", theme.tabsActivePlayoff)}>
+                          <TabsTrigger value="playoff" className={cn("relative h-full font-black uppercase tracking-wider sm:tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 rounded-lg sm:rounded-full text-white/55 hover:text-white px-2", theme.tabsActivePlayoff)}>
                               <span className="flex items-center justify-center gap-1.5 sm:gap-2"><Swords className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /><span className="truncate">Playoff</span></span>
                           </TabsTrigger>
                       </TabsList>
-                      <div className="flex items-center gap-2 shrink-0 justify-end">
-                        {activeTab === 'playoff' ? (
-                          <Button
-                            type="button"
-                            onClick={() => setIsShareKnockoutOpen(true)}
-                            className="w-full sm:w-auto h-9 sm:h-12 px-3 sm:px-5 rounded-lg sm:rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider bg-amber-400 hover:bg-amber-300 text-black shadow-[0_0_15px_rgba(251,191,36,0.25)] transition-all flex items-center justify-center gap-2 border border-amber-300/60 active:scale-95"
-                          >
-                            <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                            <span>Share Bagan</span>
-                          </Button>
-                        ) : (
-                          <Button
-                            type="button"
-                            onClick={() => setIsShareStandingsOpen(true)}
-                            className="w-full sm:w-auto h-9 sm:h-12 px-3 sm:px-5 rounded-lg sm:rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 border active:scale-95"
-                            style={{
-                              backgroundColor: theme.primaryHex,
-                              color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
-                              borderColor: `${theme.primaryHex}60`,
-                              boxShadow: `0 0 15px ${theme.glowRgba}`,
-                            }}
-                          >
-                            <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                            <span>Share Klasemen</span>
-                          </Button>
-                        )}
-                      </div>
+                      {renderShareButton()}
                     </div>
                     <TabsContent value="standings" className="mt-0">
                         <SingleTable 
@@ -509,40 +515,17 @@ export function LeagueTable({
                     </TabsContent>
                 </Tabs>
             ) : isStandardHybrid ? (
-                <Tabs value={activeTab} onValueChange={onTabChange} className="w-full">
-                    <div className="p-2 sm:p-3.5 bg-gradient-to-r from-black/95 via-black/80 to-black/95 border-b border-white/10 backdrop-blur-3xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
-                      <TabsList className="grid flex-1 grid-cols-3 h-10 sm:h-12 p-1 bg-white/[0.03] border border-white/10 rounded-xl sm:rounded-full backdrop-blur-2xl gap-1 sm:gap-1.5">
-                          <TabsTrigger value="group_a" className={cn("relative h-full font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[10px] sm:text-xs  transition-all duration-300 rounded-lg sm:rounded-full text-white/50 hover:text-white px-2", theme.tabsActiveBg)}><span className="flex items-center justify-center gap-1.5 sm:gap-2">Grup A</span></TabsTrigger>
-                          <TabsTrigger value="group_b" className={cn("relative h-full font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[10px] sm:text-xs  transition-all duration-300 rounded-lg sm:rounded-full text-white/50 hover:text-white px-2", theme.tabsActiveBg)}><span className="flex items-center justify-center gap-1.5 sm:gap-2">Grup B</span></TabsTrigger>
-                          <TabsTrigger value="playoff" className={cn("relative h-full font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[10px] sm:text-xs  transition-all duration-300 rounded-lg sm:rounded-full text-white/50 hover:text-white px-2", theme.tabsActivePlayoff)}><span className="flex items-center justify-center gap-1.5 sm:gap-2">Playoff</span></TabsTrigger>
+                <Tabs value={activeTab} onValueChange={handleTabSwitch} className="w-full">
+                    <div className={cn(
+                      "p-2.5 sm:p-3.5 liquid-glass-bar md:bg-gradient-to-r md:from-black/95 md:via-black/80 md:to-black/95 border-b border-white/10 flex flex-row items-center justify-between gap-2 sm:gap-3 z-20",
+                      !isMultiDivisionActive && "sticky top-[calc(56px+env(safe-area-inset-top))] md:static"
+                    )}>
+                      <TabsList className="grid flex-1 grid-cols-3 h-10 sm:h-12 p-1 bg-white/[0.04] border border-white/10 rounded-xl sm:rounded-full backdrop-blur-2xl gap-1 sm:gap-1.5">
+                          <TabsTrigger value="group_a" className={cn("relative h-full font-black uppercase tracking-wider sm:tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 rounded-lg sm:rounded-full text-white/55 hover:text-white px-2", theme.tabsActiveBg)}><span className="flex items-center justify-center gap-1.5 sm:gap-2">Grup A</span></TabsTrigger>
+                          <TabsTrigger value="group_b" className={cn("relative h-full font-black uppercase tracking-wider sm:tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 rounded-lg sm:rounded-full text-white/55 hover:text-white px-2", theme.tabsActiveBg)}><span className="flex items-center justify-center gap-1.5 sm:gap-2">Grup B</span></TabsTrigger>
+                          <TabsTrigger value="playoff" className={cn("relative h-full font-black uppercase tracking-wider sm:tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 rounded-lg sm:rounded-full text-white/55 hover:text-white px-2", theme.tabsActivePlayoff)}><span className="flex items-center justify-center gap-1.5 sm:gap-2">Playoff</span></TabsTrigger>
                       </TabsList>
-                      <div className="flex items-center gap-2 shrink-0 justify-end">
-                        {activeTab === 'playoff' ? (
-                          <Button
-                            type="button"
-                            onClick={() => setIsShareKnockoutOpen(true)}
-                            className="w-full sm:w-auto h-9 sm:h-12 px-3 sm:px-5 rounded-lg sm:rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider bg-amber-400 hover:bg-amber-300 text-black shadow-[0_0_15px_rgba(251,191,36,0.25)] transition-all flex items-center justify-center gap-2 border border-amber-300/60 active:scale-95"
-                          >
-                            <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                            <span>Share Bagan</span>
-                          </Button>
-                        ) : (
-                          <Button
-                            type="button"
-                            onClick={() => setIsShareStandingsOpen(true)}
-                            className="w-full sm:w-auto h-9 sm:h-12 px-3 sm:px-5 rounded-lg sm:rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 border active:scale-95"
-                            style={{
-                              backgroundColor: theme.primaryHex,
-                              color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
-                              borderColor: `${theme.primaryHex}60`,
-                              boxShadow: `0 0 15px ${theme.glowRgba}`,
-                            }}
-                          >
-                            <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                            <span>Share Klasemen</span>
-                          </Button>
-                        )}
-                      </div>
+                      {renderShareButton()}
                     </div>
                     <TabsContent value="group_a" className="mt-0">
                       <SingleTable 
@@ -609,32 +592,20 @@ export function LeagueTable({
                     </TabsContent>
                 </Tabs>
             ) : (
-                <Tabs value={activeTab === 'topskor' ? 'topskor' : 'standings'} onValueChange={onTabChange} className="w-full">
-                  <div className="p-2 sm:p-3.5 bg-gradient-to-r from-black/95 via-black/80 to-black/95 border-b border-white/10 backdrop-blur-3xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
-                    <TabsList className="grid flex-1 grid-cols-2 h-10 sm:h-12 p-1 bg-white/[0.03] border border-white/10 rounded-xl sm:rounded-full backdrop-blur-2xl gap-1 sm:gap-1.5">
-                      <TabsTrigger value="standings" className={cn("relative h-full font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[10px] sm:text-xs  transition-all duration-300 rounded-lg sm:rounded-full text-white/50 hover:text-white px-2", theme.tabsActiveBg)}>
+                <Tabs value={activeTab === 'topskor' ? 'topskor' : 'standings'} onValueChange={handleTabSwitch} className="w-full">
+                  <div className={cn(
+                    "p-2.5 sm:p-3.5 liquid-glass-bar md:bg-gradient-to-r md:from-black/95 md:via-black/80 md:to-black/95 border-b border-white/10 flex flex-row items-center justify-between gap-2 sm:gap-3 z-20",
+                    !isMultiDivisionActive && "sticky top-[calc(56px+env(safe-area-inset-top))] md:static"
+                  )}>
+                    <TabsList className="grid flex-1 grid-cols-2 h-10 sm:h-12 p-1 bg-white/[0.04] border border-white/10 rounded-xl sm:rounded-full backdrop-blur-2xl gap-1 sm:gap-1.5">
+                      <TabsTrigger value="standings" className={cn("relative h-full font-black uppercase tracking-wider sm:tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 rounded-lg sm:rounded-full text-white/55 hover:text-white px-2", theme.tabsActiveBg)}>
                         <span className="flex items-center justify-center gap-1.5 sm:gap-2"><Scan className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /><span className="truncate">Klasemen</span></span>
                       </TabsTrigger>
-                      <TabsTrigger value="topskor" className={cn("relative h-full font-black uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[10px] sm:text-xs  transition-all duration-300 rounded-lg sm:rounded-full text-white/50 hover:text-white px-2", theme.tabsActiveTopSkor)}>
+                      <TabsTrigger value="topskor" className={cn("relative h-full font-black uppercase tracking-wider sm:tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 rounded-lg sm:rounded-full text-white/55 hover:text-white px-2", theme.tabsActiveTopSkor)}>
                         <span className="flex items-center justify-center gap-1.5 sm:gap-2"><Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /><span className="truncate">Top Skor</span></span>
                       </TabsTrigger>
                     </TabsList>
-                    <div className="flex items-center gap-2 shrink-0 justify-end">
-                      <Button
-                        type="button"
-                        onClick={() => setIsShareStandingsOpen(true)}
-                        className="w-full sm:w-auto h-9 sm:h-12 px-3 sm:px-5 rounded-lg sm:rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 border active:scale-95"
-                        style={{
-                          backgroundColor: theme.primaryHex,
-                          color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
-                          borderColor: `${theme.primaryHex}60`,
-                          boxShadow: `0 0 15px ${theme.glowRgba}`,
-                        }}
-                      >
-                        <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                        <span>Share Klasemen</span>
-                      </Button>
-                    </div>
+                    {renderShareButton()}
                   </div>
                   <TabsContent value="standings" className="mt-0">
                     <SingleTable 
