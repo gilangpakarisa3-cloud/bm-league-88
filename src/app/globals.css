@@ -436,4 +436,40 @@
   .animate-radar-pulse {
     animation: radar-pulse 1.4s cubic-bezier(0.1, 0.8, 0.2, 1) infinite;
   }
+
+  /* FC Pro Hero Broadcast Sheen & Aura */
+  @keyframes fc-hero-sheen {
+    0% {
+      transform: translateX(-140%) skewX(-22deg);
+    }
+    45%, 100% {
+      transform: translateX(320%) skewX(-22deg);
+    }
+  }
+
+  @keyframes fc-hero-aura {
+    0%, 100% {
+      opacity: 0.5;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.88;
+      transform: scale(1.07);
+    }
+  }
+
+  .animate-fc-sheen {
+    animation: fc-hero-sheen 6s ease-in-out infinite;
+  }
+
+  .animate-fc-aura {
+    animation: fc-hero-aura 4s ease-in-out infinite;
+  }
+
+  .fc-hero-mesh {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
 }

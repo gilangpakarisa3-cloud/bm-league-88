@@ -173,8 +173,8 @@ export const SingleTable = memo(({
 
   return (
     <div className="w-full">
-      {/* 3D FUT Shield Podium Showcase for Top 3 */}
-      {tableData.length >= 3 && (
+      {/* FC Pro Hero Broadcast Top 3 Showcase */}
+      {tableData.length >= 1 && (
         <BroadcastPodium
           topEntries={tableData.slice(0, 3) as any}
           theme={activeTheme}
