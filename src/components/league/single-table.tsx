@@ -529,9 +529,9 @@ export const SingleTable = memo(
                     </TableCell>
 
                     {/* Athlete & Team Cell — Zero Overflow on Mobile */}
-                    <TableCell className="relative overflow-hidden md:overflow-visible py-2 sm:py-3 pl-1.5 pr-1 sm:pl-4 xl:pl-6 md:min-w-[280px] xl:min-w-[360px] 2xl:min-w-[440px]">
+                    <TableCell className="relative overflow-hidden md:overflow-visible py-2 sm:py-3 pl-1 pr-0.5 sm:pl-4 xl:pl-6 md:min-w-[280px] xl:min-w-[360px] 2xl:min-w-[440px]">
                       <div
-                        className="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer group/node min-w-0"
+                        className="flex items-center gap-2 sm:gap-3.5 cursor-pointer group/node min-w-0"
                         onClick={(e) => {
                           if (!isMobile) {
                             e.stopPropagation();
@@ -551,7 +551,7 @@ export const SingleTable = memo(
                           />
                           <Avatar
                             className={cn(
-                              'h-9 w-9 sm:h-11 sm:w-11 xl:h-12 xl:w-12 rounded-xl sm:rounded-2xl border transition-all duration-300 shadow-md relative z-10',
+                              'h-7 w-7 sm:h-11 sm:w-11 xl:h-12 xl:w-12 rounded-lg sm:rounded-2xl border transition-all duration-300 shadow-md relative z-10',
                               isDefendingChampion
                                 ? 'border-amber-400/80 shadow-[0_0_14px_rgba(251,191,36,0.35)]'
                                 : isFirst
@@ -636,7 +636,7 @@ export const SingleTable = memo(
                             {mmrStyle && (
                               <span
                                 className={cn(
-                                  'text-[9.5px] sm:text-[8.5px] font-black uppercase tracking-wider sm:tracking-widest px-1 sm:px-1.5 py-0.5 rounded shrink-0 leading-none',
+                                  'text-[8.5px] font-black uppercase tracking-wider sm:tracking-widest px-0.5 sm:px-1.5 py-0.5 rounded shrink-0 leading-none',
                                   mmrTierId === 'LEGEND'
                                     ? 'text-yellow-400 font-extrabold'
                                     : mmrTierId === 'TOP_PLAYER'
@@ -692,11 +692,12 @@ export const SingleTable = memo(
                             <span className="truncate">
                               {entry.team?.name || entry.teamName || 'Independent'}
                             </span>
-                            {playerMmr != null && (
-                              <span className="sm:hidden text-[9.5px] font-mono text-white/35 shrink-0">
-                                · {Math.round(playerMmr)}
-                              </span>
-                            )}
+                            <span className="md:hidden text-[9.5px] font-mono font-bold tracking-tight shrink-0 flex items-center gap-1">
+                              <span className="text-white/25">·</span>
+                              <span className="text-emerald-400/90">{entry.win}M</span>
+                              <span className="text-amber-400/90">{entry.draw}S</span>
+                              <span className="text-rose-400/90">{entry.loss}K</span>
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -864,10 +865,10 @@ export const SingleTable = memo(
                     </TableCell>
 
                     {/* P (Points) */}
-                    <TableCell className="text-center px-1 sm:px-3 tabular-nums pr-2.5 sm:pr-4 xl:pr-6">
+                    <TableCell className="text-center px-0.5 sm:px-3 tabular-nums pr-2 sm:pr-4 xl:pr-6">
                       <span
                         className={cn(
-                          'inline-block min-w-[2.15rem] sm:min-w-[3rem] xl:min-w-[3.5rem] px-2 sm:px-3 xl:px-4 py-1 xl:py-1.5 rounded-xl font-black text-[13px] sm:text-lg xl:text-xl tabular-nums transition-all duration-300 font-headline',
+                          'inline-block min-w-[1.85rem] sm:min-w-[3rem] xl:min-w-[3.5rem] px-1.5 sm:px-3 xl:px-4 py-0.5 sm:py-1 xl:py-1.5 rounded-lg sm:rounded-xl font-black text-[12px] sm:text-lg xl:text-xl tabular-nums transition-all duration-300 font-headline',
                           isFirst ? activeTheme.pointsBadgeLeader : activeTheme.pointsBadge
                         )}
                         suppressHydrationWarning
