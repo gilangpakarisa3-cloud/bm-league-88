@@ -20,21 +20,23 @@ const translations: Record<Language, Translations> = { id, en };
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguage] = useState<Language>('id');
+  const [language, setLanguageState] = useState<Language>('id');
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    const storedLang = localStorage.getItem('language') as Language | null;
+    if (storedLang === 'id' || storedLang === 'en') {
+      setLanguageState(storedLang);
+    }
     setIsMounted(true);
   }, []);
-  
-  useEffect(() => {
-    if (isMounted) {
-      const storedLang = localStorage.getItem('language') as Language;
-      if (storedLang && ['id', 'en'].includes(storedLang) && storedLang !== language) {
-        setLanguage(storedLang);
-      }
+
+  const setLanguage = useCallback((newLang: Language) => {
+    setLanguageState(newLang);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('language', newLang);
     }
-  }, [isMounted, language]);
+  }, []);
 
   const t = useCallback((key: string, options?: Record<string, string | number | undefined>): string => {
     const keys = key.split('.');
@@ -92,19 +94,13 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
 
-  useEffect(() => {
-    if (isMounted) {
-        localStorage.setItem('language', language);
-    }
-  }, [language, isMounted]);
-
   const contextValue = useMemo((): LanguageContextType => ({
     language,
     setLanguage,
     translations: translations[language],
     t,
     t_dynamic
-  }), [language, t, t_dynamic]);
+  }), [language, setLanguage, t, t_dynamic]);
 
   if (!isMounted) {
     return null;

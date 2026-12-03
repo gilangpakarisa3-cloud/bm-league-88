@@ -25,7 +25,7 @@ export function LiveClock({ className, theme }: { className?: string; theme?: TI
   if (!currentTime) {
     return (
       <div className={cn('flex justify-center w-full h-full', className)}>
-        <div className="h-11 md:h-full md:min-h-[160px] bg-white/5 rounded-2xl w-full animate-pulse border border-white/5" />
+        <div className="h-8 md:h-full md:min-h-[160px] bg-white/5 rounded-full md:rounded-2xl w-56 md:w-full animate-pulse border border-white/5" />
       </div>
     );
   }
@@ -38,52 +38,37 @@ export function LiveClock({ className, theme }: { className?: string; theme?: TI
 
   return (
     <div className={cn('flex flex-col items-center justify-center w-full h-full', className)}>
-      {/* MOBILE COMPACT APPLE SPORTS LIVE STATUS PILL (< md) */}
-      <div className="md:hidden w-full liquid-glass-pill rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 relative overflow-hidden">
-        <div
-          className="absolute inset-y-0 left-0 w-1 rounded-r-full"
-          style={{
-            backgroundColor: primaryColor,
-            boxShadow: `0 0 10px ${primaryColor}`,
-          }}
-          aria-hidden="true"
-        />
-
-        <div className="flex items-center gap-2 pl-1.5 min-w-0">
+      {/* MOBILE DYNAMIC ISLAND PILL (< md) */}
+      <div className="md:hidden flex justify-center w-full">
+        <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 backdrop-blur-xl shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
           <span
-            className="w-2 h-2 rounded-full animate-pulse shrink-0"
+            className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0"
             style={{ backgroundColor: primaryColor, boxShadow: `0 0 8px ${primaryColor}` }}
           />
-          <div className="flex items-baseline font-headline font-black tracking-tight tabular-nums leading-none">
-            <span className="text-lg text-white" suppressHydrationWarning>
+          <div className="flex items-baseline font-headline font-black tracking-tight tabular-nums leading-none text-xs">
+            <span className="text-white" suppressHydrationWarning>
               {hours}
             </span>
             <span
-              className="text-lg animate-pulse px-0.5 select-none"
+              className="animate-pulse px-[1px] select-none"
               style={{ color: primaryColor }}
             >
               :
             </span>
-            <span className="text-lg text-white" suppressHydrationWarning>
+            <span className="text-white" suppressHydrationWarning>
               {minutes}
             </span>
             <span
-              className="text-xs font-bold ml-1 opacity-85"
+              className="text-[10px] font-bold ml-0.5 opacity-85"
               style={{ color: primaryColor }}
               suppressHydrationWarning
             >
               {seconds}
             </span>
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-white/40 hidden xs:inline">
-            WIB
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10 shrink-0 max-w-[56%]">
-          <Activity className="w-3 h-3 shrink-0" style={{ color: primaryColor }} />
+          <span className="text-white/20 text-xs select-none">·</span>
           <span
-            className="text-[11px] font-bold tracking-tight text-white/85 truncate"
+            className="text-[11px] font-medium tracking-tight text-white/70 whitespace-nowrap"
             suppressHydrationWarning
           >
             {formattedShortDate}

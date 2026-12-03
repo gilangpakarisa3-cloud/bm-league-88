@@ -362,14 +362,20 @@ export const SingleTable = memo(
           <Table className="w-full table-fixed md:table-auto md:min-w-full border-collapse">
             <TableHeader>
               <TableRow className="hover:bg-transparent border-b border-white/10 h-10 sm:h-12 xl:h-14 bg-black/60 backdrop-blur-md">
-                <TableHead className="w-10 sm:w-14 xl:w-20 text-center font-black text-white/45 uppercase text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.2em] px-1">
+                <TableHead className="w-7 sm:w-14 xl:w-20 text-center font-black text-white/45 uppercase text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.2em] px-0.5 sm:px-1">
                   #
                 </TableHead>
-                <TableHead className="text-left font-black text-white/45 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.2em] w-auto md:min-w-[280px] xl:min-w-[360px] 2xl:min-w-[440px] uppercase pl-1.5 sm:pl-4 xl:pl-6">
+                <TableHead className="text-left font-black text-white/45 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.2em] w-auto md:min-w-[280px] xl:min-w-[360px] 2xl:min-w-[440px] uppercase pl-1 sm:pl-4 xl:pl-6">
                   {t('player')}
                 </TableHead>
-                <TableHead className="text-center font-black text-white/45 w-9 sm:w-12 xl:w-16 2xl:w-20 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase px-1">
+                <TableHead className="text-center font-black text-white/45 w-7 sm:w-12 xl:w-16 2xl:w-20 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase px-0.5 sm:px-1">
                   {t('played_short')}
+                </TableHead>
+                <TableHead className="md:hidden text-center font-black text-white/45 w-[52px] text-[9px] tracking-wider uppercase px-0.5">
+                  M-S-K
+                </TableHead>
+                <TableHead className="md:hidden text-center font-black text-white/45 w-[42px] text-[9px] tracking-wider uppercase px-0.5">
+                  GOL
                 </TableHead>
                 <TableHead className="hidden md:table-cell text-center font-black text-emerald-400/80 w-12 xl:w-16 2xl:w-20 text-[10px] xl:text-[11px] tracking-[0.15em] uppercase px-1">
                   {t('w_short')}
@@ -382,7 +388,7 @@ export const SingleTable = memo(
                 </TableHead>
                 <TableHead
                   className={cn(
-                    'text-center font-black w-11 sm:w-14 xl:w-18 2xl:w-22 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase px-1',
+                    'text-center font-black w-9 sm:w-14 xl:w-18 2xl:w-22 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase px-0.5 sm:px-1',
                     activeTheme.primaryText
                   )}
                 >
@@ -399,7 +405,7 @@ export const SingleTable = memo(
                 </TableHead>
                 <TableHead
                   className={cn(
-                    'text-center font-black w-13 sm:w-16 xl:w-24 2xl:w-28 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase pr-2.5 sm:pr-4 xl:pr-6',
+                    'text-center font-black w-10 sm:w-16 xl:w-24 2xl:w-28 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase pr-2 sm:pr-4 xl:pr-6',
                     activeTheme.primaryText
                   )}
                 >
@@ -531,7 +537,7 @@ export const SingleTable = memo(
                     {/* Athlete & Team Cell — Zero Overflow on Mobile */}
                     <TableCell className="relative overflow-hidden md:overflow-visible py-2 sm:py-3 pl-1 pr-0.5 sm:pl-4 xl:pl-6 md:min-w-[280px] xl:min-w-[360px] 2xl:min-w-[440px]">
                       <div
-                        className="flex items-center gap-2 sm:gap-3.5 cursor-pointer group/node min-w-0"
+                        className="flex items-center gap-1.5 sm:gap-3.5 cursor-pointer group/node min-w-0"
                         onClick={(e) => {
                           if (!isMobile) {
                             e.stopPropagation();
@@ -623,11 +629,14 @@ export const SingleTable = memo(
 
                             {isDefendingChampion && (
                               <div
-                                className="hidden sm:inline-flex relative items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500/25 via-yellow-400/15 to-amber-500/25 border border-amber-400/70 shadow-[0_0_14px_rgba(251,191,36,0.3)] shrink-0 overflow-hidden"
+                                className="inline-flex relative items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500/25 via-yellow-400/15 to-amber-500/25 border border-amber-400/70 shadow-[0_0_14px_rgba(251,191,36,0.3)] shrink-0 overflow-hidden"
                                 title="The King — Juara Bertahan Musim Sebelumnya"
                               >
-                                <Crown className="w-3 h-3 text-amber-300 fill-amber-400 shrink-0" />
-                                <span className="text-[8px] font-black uppercase tracking-[0.16em] bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent leading-none whitespace-nowrap">
+                                <Crown className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-300 fill-amber-400 shrink-0" />
+                                <span className="sm:hidden text-[7.5px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent leading-none whitespace-nowrap">
+                                  JUARA
+                                </span>
+                                <span className="hidden sm:inline text-[8px] font-black uppercase tracking-[0.16em] bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent leading-none whitespace-nowrap">
                                   JUARA BERTAHAN
                                 </span>
                               </div>
@@ -686,18 +695,29 @@ export const SingleTable = memo(
                           </div>
 
                           <div
-                            className="text-[10px] xl:text-[11px] font-semibold sm:font-black text-white/50 sm:text-white/40 uppercase tracking-wide sm:tracking-[0.15em] truncate pr-1 group-hover/node:text-white/70 transition-colors flex items-center gap-1.5 mt-0.5"
+                            className="text-[9.5px] sm:text-[10px] xl:text-[11px] font-semibold sm:font-black text-white/45 sm:text-white/40 uppercase tracking-wide sm:tracking-[0.15em] truncate pr-1 group-hover/node:text-white/70 transition-colors flex items-center gap-1.5 mt-0.5"
                             suppressHydrationWarning
                           >
                             <span className="truncate">
                               {entry.team?.name || entry.teamName || 'Independent'}
                             </span>
-                            <span className="md:hidden text-[9.5px] font-mono font-bold tracking-tight shrink-0 flex items-center gap-1">
-                              <span className="text-white/25">·</span>
-                              <span className="text-emerald-400/90">{entry.win}M</span>
-                              <span className="text-amber-400/90">{entry.draw}S</span>
-                              <span className="text-rose-400/90">{entry.loss}K</span>
-                            </span>
+                            {playerForm.length > 0 && (
+                              <span className="md:hidden inline-flex items-center gap-0.5 shrink-0">
+                                {playerForm.slice(-5).map((formItem, i) => (
+                                  <span
+                                    key={formItem.matchId ? `${formItem.matchId}-${i}` : i}
+                                    className={cn(
+                                      'w-1.5 h-1.5 rounded-full',
+                                      formItem.result === 'W'
+                                        ? 'bg-emerald-400'
+                                        : formItem.result === 'L'
+                                        ? 'bg-rose-500'
+                                        : 'bg-amber-400'
+                                    )}
+                                  />
+                                ))}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -705,10 +725,32 @@ export const SingleTable = memo(
 
                     {/* M (Main / Played) */}
                     <TableCell
-                      className="text-center px-1 xl:px-3 text-xs xl:text-sm 2xl:text-base font-bold sm:font-black text-white/80 tabular-nums font-mono"
+                      className="text-center px-0.5 sm:px-1 xl:px-3 text-[12px] sm:text-xs xl:text-sm 2xl:text-base font-bold sm:font-black text-white/80 tabular-nums font-mono"
                       suppressHydrationWarning
                     >
                       {entry.played}
+                    </TableCell>
+
+                    {/* M-S-K (Win-Draw-Loss Matrix) — Mobile Only */}
+                    <TableCell
+                      className="md:hidden text-center px-0.5 tabular-nums font-mono text-[11px] font-bold"
+                      suppressHydrationWarning
+                    >
+                      <span className="inline-flex items-center justify-center rounded bg-white/[0.04] px-1 py-0.5 tracking-tight">
+                        <span className="text-emerald-400">{entry.win}</span>
+                        <span className="text-white/25 mx-[1px]">-</span>
+                        <span className="text-amber-400">{entry.draw}</span>
+                        <span className="text-white/25 mx-[1px]">-</span>
+                        <span className="text-rose-400">{entry.loss}</span>
+                      </span>
+                    </TableCell>
+
+                    {/* GOL (Goals For:Against) — Mobile Only */}
+                    <TableCell
+                      className="md:hidden text-center px-0.5 tabular-nums font-mono text-[11px] font-semibold text-white/60"
+                      suppressHydrationWarning
+                    >
+                      {entry.goalsFor}:{entry.goalsAgainst}
                     </TableCell>
 
                     {/* W (Menang / Win) — Desktop Only */}
@@ -738,7 +780,7 @@ export const SingleTable = memo(
                     {/* SG (Goal Difference) */}
                     <TableCell
                       className={cn(
-                        'text-center px-1 xl:px-3 text-xs xl:text-sm 2xl:text-base font-bold sm:font-black tabular-nums font-mono transition-all',
+                        'text-center px-0.5 sm:px-1 xl:px-3 text-[12px] sm:text-xs xl:text-sm 2xl:text-base font-bold sm:font-black tabular-nums font-mono transition-all',
                         entry.goalDifference > 0
                           ? cn(activeTheme.primaryText, 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]')
                           : entry.goalDifference < 0
@@ -868,7 +910,7 @@ export const SingleTable = memo(
                     <TableCell className="text-center px-0.5 sm:px-3 tabular-nums pr-2 sm:pr-4 xl:pr-6">
                       <span
                         className={cn(
-                          'inline-block min-w-[1.85rem] sm:min-w-[3rem] xl:min-w-[3.5rem] px-1.5 sm:px-3 xl:px-4 py-0.5 sm:py-1 xl:py-1.5 rounded-lg sm:rounded-xl font-black text-[12px] sm:text-lg xl:text-xl tabular-nums transition-all duration-300 font-headline',
+                          'inline-block min-w-[1.65rem] sm:min-w-[3rem] xl:min-w-[3.5rem] px-1 sm:px-3 xl:px-4 py-0.5 sm:py-1 xl:py-1.5 rounded-lg sm:rounded-xl font-black text-[11.5px] sm:text-lg xl:text-xl tabular-nums transition-all duration-300 font-headline',
                           isFirst ? activeTheme.pointsBadgeLeader : activeTheme.pointsBadge
                         )}
                         suppressHydrationWarning
