@@ -87,7 +87,7 @@ export const BroadcastPodium = React.memo(({
 
   return (
     <div
-      className="w-full relative px-3 sm:px-6 xl:px-10 pt-5 pb-6 border-b border-white/10 overflow-hidden"
+      className="w-full relative px-3 sm:px-5 lg:px-6 pt-4 pb-5 border-b border-white/10 overflow-hidden"
       style={{
         background: `radial-gradient(ellipse 70% 50% at 28% 0%, ${isCustomNonAmethyst ? `${accentHex}26` : 'rgba(168, 85, 247, 0.18)'}, transparent 65%), radial-gradient(ellipse 50% 40% at 85% 100%, rgba(56, 189, 248, 0.08), transparent 60%), #05050a`,
       }}

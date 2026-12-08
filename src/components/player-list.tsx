@@ -140,17 +140,44 @@ export function PlayerList({ onEdit, isAdmin, withAdminCheck }: PlayerListProps)
   // Overall league quick stats
   const leagueMetrics = useMemo(() => {
     const totalPlayers = playersWithRanks.length;
-    if (totalPlayers === 0) return { totalPlayers: 0, avgMmr: 0, totalGoals: 0, activeClubs: 0, highestMmr: 0 };
+    if (totalPlayers === 0) {
+      return {
+        totalPlayers: 0,
+        calibratedCount: 0,
+        calibratedPct: 0,
+        avgMmr: 0,
+        totalGoals: 0,
+        goalsPerMatch: '0.0',
+        activeClubs: 0,
+        highestMmr: 0,
+        topPlayerName: null as string | null,
+      };
+    }
 
     const calibratedPlayers = playersWithRanks.filter(p => p.isCalibrated);
-    const avgMmr = calibratedPlayers.length > 0
-      ? Math.round(calibratedPlayers.reduce((acc, p) => acc + p.mmrRating, 0) / calibratedPlayers.length)
+    const calibratedCount = calibratedPlayers.length;
+    const calibratedPct = Math.round((calibratedCount / totalPlayers) * 1000) / 10;
+    const avgMmr = calibratedCount > 0
+      ? Math.round(calibratedPlayers.reduce((acc, p) => acc + p.mmrRating, 0) / calibratedCount)
       : 0;
     const totalGoals = playersWithRanks.reduce((acc, p) => acc + (p.overallGoalsFor || 0), 0);
+    const totalMatches = playersWithRanks.reduce((acc, p) => acc + (p.overallPlayed || 0), 0);
+    const goalsPerMatch = totalMatches > 0 ? (totalGoals / totalMatches).toFixed(1) : '0.0';
     const uniqueTeams = new Set(playersWithRanks.map(p => p.teamId).filter(Boolean)).size;
-    const highestMmr = calibratedPlayers.length > 0 ? Math.round(calibratedPlayers[0]?.mmrRating || 0) : 0;
+    const highestMmr = calibratedCount > 0 ? Math.round(calibratedPlayers[0]?.mmrRating || 0) : 0;
+    const topPlayerName = calibratedCount > 0 ? calibratedPlayers[0]?.name || null : null;
 
-    return { totalPlayers, avgMmr, totalGoals, activeClubs: uniqueTeams, highestMmr };
+    return {
+      totalPlayers,
+      calibratedCount,
+      calibratedPct,
+      avgMmr,
+      totalGoals,
+      goalsPerMatch,
+      activeClubs: uniqueTeams,
+      highestMmr,
+      topPlayerName,
+    };
   }, [playersWithRanks]);
 
   // Filtered players based on search query and selected tier
@@ -243,11 +270,7 @@ export function PlayerList({ onEdit, isAdmin, withAdminCheck }: PlayerListProps)
   if (isLoading) {
     return (
       <div className="space-y-8">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-2xl bg-white/5 border border-white/10" />
-          ))}
-        </div>
+        <Skeleton className="h-32 sm:h-28 w-full rounded-2xl sm:rounded-3xl bg-white/5 border border-white/10" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {[...Array(8)].map((_, i) => (
             <Skeleton key={i} className="h-[460px] rounded-3xl bg-white/5 border border-white/10" />
@@ -271,73 +294,187 @@ export function PlayerList({ onEdit, isAdmin, withAdminCheck }: PlayerListProps)
 
   return (
     <div className="space-y-8">
-      {/* Quick Telemetry KPI Cards Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-        <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-black/50 p-3.5 sm:p-4 backdrop-blur-xl group hover:border-primary transition-all">
-          <div className="absolute top-0 right-0 w-16 h-16 bg-primary/10 rounded-full blur-xl pointer-events-none" />
-          <div className="flex items-center justify-between text-white/50 text-[10px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] mb-1.5 sm:mb-2">
-            <span>ROSTER</span>
-            <Users className="w-3.5 h-3.5 text-primary" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-4xl font-black text-white tracking-tighter tabular-nums leading-none">
-              {leagueMetrics.totalPlayers}
+      {/* F1 / Esports Cockpit Telemetry Strip */}
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/15 bg-black/75 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+        {/* Subtle top accent laser */}
+        <div
+          className="absolute inset-x-0 top-0 h-[1px] opacity-60 pointer-events-none"
+          style={{
+            background: `linear-gradient(90deg, transparent, ${theme.primaryHex}, transparent)`,
+          }}
+        />
+
+        {/* Top Status Ribbon */}
+        <div className="px-3.5 sm:px-5 py-2 bg-white/[0.03] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary shadow-[0_0_8px_rgba(204,253,1,0.9)]" />
             </span>
-            <span className="text-[10px] font-black uppercase text-primary tracking-widest">ACTIVE</span>
+            <span className="font-mono font-black uppercase tracking-[0.2em] text-primary">
+              LIVE SQUAD TELEMETRY
+            </span>
           </div>
-          <div className="mt-2 h-1 w-full bg-white/5 rounded-full overflow-hidden">
-            <div className="h-full bg-primary rounded-full w-full shadow-[0_0_10px_rgba(204,253,1,0.8)]" />
+          <div className="flex items-center gap-3 font-mono text-[10px] sm:text-[11px] font-bold text-white/50">
+            <span className="hidden sm:inline">{leagueMetrics.activeClubs} KLUB AKTIF</span>
+            <span className="hidden sm:inline text-white/20">|</span>
+            <span>
+              CALIBRATION:{' '}
+              <strong className="text-white/90 tabular-nums">{leagueMetrics.calibratedPct}%</strong>
+            </span>
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-yellow-400/30 bg-black/50 p-3.5 sm:p-4 backdrop-blur-xl group hover:border-yellow-400 transition-all">
-          <div className="absolute top-0 right-0 w-16 h-16 bg-yellow-400/10 rounded-full blur-xl pointer-events-none" />
-          <div className="flex items-center justify-between text-white/50 text-[10px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] mb-1.5 sm:mb-2">
-            <span>PEAK MMR</span>
-            <Trophy className="w-3.5 h-3.5 text-yellow-400" />
+        {/* 4-Column Divided Cockpit Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4">
+          {/* 1. ROSTER */}
+          <div className="p-3.5 sm:p-4 lg:p-5 border-r border-b lg:border-b-0 border-white/10 flex items-center gap-3 sm:gap-3.5 group hover:bg-primary/[0.04] transition-colors">
+            <div className="relative w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center">
+              <svg className="w-full h-full -rotate-90 drop-shadow-[0_0_8px_rgba(204,253,1,0.35)]" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="3" />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  pathLength={100}
+                  fill="none"
+                  className="stroke-primary transition-all duration-700"
+                  strokeWidth="3"
+                  strokeDasharray={`${Math.min(100, leagueMetrics.calibratedPct)} 100`}
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="absolute text-[10px] font-mono font-black text-primary tabular-nums">
+                {Math.round(leagueMetrics.calibratedPct)}%
+              </span>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.15em] text-white/45">
+                <span>ROSTER</span>
+                <Users className="w-3 h-3 text-primary/80" />
+              </div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="text-2xl sm:text-3xl font-black text-white tracking-tighter tabular-nums leading-none">
+                  {leagueMetrics.totalPlayers}
+                </span>
+                <span className="text-[10px] font-black uppercase text-primary tracking-wider">ACTIVE</span>
+              </div>
+              <div className="text-[10px] font-mono text-white/40 truncate mt-1">
+                {leagueMetrics.calibratedCount} Calibrated
+              </div>
+            </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-4xl font-black text-yellow-400 tracking-tighter tabular-nums leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-              {leagueMetrics.highestMmr}
-            </span>
-            <span className="text-[10px] font-black uppercase text-white/40 tracking-widest">PTS</span>
-          </div>
-          <div className="mt-2 h-1 w-full bg-white/5 rounded-full overflow-hidden">
-            <div className="h-full bg-yellow-400 rounded-full shadow-[0_0_10px_rgba(250,204,21,0.8)]" style={{ width: `${Math.min(100, (leagueMetrics.highestMmr / 2000) * 100)}%` }} />
-          </div>
-        </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-accent/30 bg-black/50 p-3.5 sm:p-4 backdrop-blur-xl group hover:border-accent transition-all">
-          <div className="absolute top-0 right-0 w-16 h-16 bg-accent/10 rounded-full blur-xl pointer-events-none" />
-          <div className="flex items-center justify-between text-white/50 text-[10px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] mb-1.5 sm:mb-2">
-            <span>RATA-RATA</span>
-            <Gauge className="w-3.5 h-3.5 text-accent" />
+          {/* 2. PEAK MMR */}
+          <div className="p-3.5 sm:p-4 lg:p-5 border-b lg:border-b-0 lg:border-r border-white/10 flex items-center gap-3 sm:gap-3.5 group hover:bg-yellow-400/[0.04] transition-colors">
+            <div className="relative w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center">
+              <svg className="w-full h-full -rotate-90 drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="3" />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  pathLength={100}
+                  fill="none"
+                  stroke="#FACC15"
+                  className="transition-all duration-700"
+                  strokeWidth="3"
+                  strokeDasharray={`${Math.min(100, (leagueMetrics.highestMmr / 2000) * 100)} 100`}
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="absolute text-[10px] font-mono font-black text-yellow-400">#1</span>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.15em] text-white/45">
+                <span>PEAK MMR</span>
+                <Trophy className="w-3 h-3 text-yellow-400/80" />
+              </div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="text-2xl sm:text-3xl font-black text-yellow-400 tracking-tighter tabular-nums leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                  {leagueMetrics.highestMmr}
+                </span>
+                <span className="text-[10px] font-black uppercase text-white/40 tracking-wider">PTS</span>
+              </div>
+              <div className="text-[10px] font-mono text-yellow-400/70 truncate mt-1">
+                {leagueMetrics.topPlayerName || 'Top Leader'}
+              </div>
+            </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-4xl font-black text-white tracking-tighter tabular-nums leading-none">
-              {leagueMetrics.avgMmr}
-            </span>
-            <span className="text-[10px] font-black uppercase text-accent tracking-widest">MMR</span>
-          </div>
-          <div className="mt-2 h-1 w-full bg-white/5 rounded-full overflow-hidden">
-            <div className="h-full bg-accent rounded-full shadow-[0_0_10px_rgba(100,255,218,0.8)]" style={{ width: `${Math.min(100, (leagueMetrics.avgMmr / 2000) * 100)}%` }} />
-          </div>
-        </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-rose-500/30 bg-black/50 p-3.5 sm:p-4 backdrop-blur-xl group hover:border-rose-500 transition-all">
-          <div className="absolute top-0 right-0 w-16 h-16 bg-rose-500/10 rounded-full blur-xl pointer-events-none" />
-          <div className="flex items-center justify-between text-white/50 text-[10px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] mb-1.5 sm:mb-2">
-            <span>TOTAL GOL</span>
-            <Flame className="w-3.5 h-3.5 text-rose-500" />
+          {/* 3. RATA-RATA MMR */}
+          <div className="p-3.5 sm:p-4 lg:p-5 border-r border-white/10 flex items-center gap-3 sm:gap-3.5 group hover:bg-accent/[0.04] transition-colors">
+            <div className="relative w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center">
+              <svg className="w-full h-full -rotate-90 drop-shadow-[0_0_8px_rgba(100,255,218,0.35)]" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="3" />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  pathLength={100}
+                  fill="none"
+                  className="stroke-accent transition-all duration-700"
+                  strokeWidth="3"
+                  strokeDasharray={`${Math.min(100, (leagueMetrics.avgMmr / 2000) * 100)} 100`}
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="absolute text-[9px] font-mono font-black text-accent">AVG</span>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.15em] text-white/45">
+                <span>RATA-RATA</span>
+                <Gauge className="w-3 h-3 text-accent/80" />
+              </div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="text-2xl sm:text-3xl font-black text-white tracking-tighter tabular-nums leading-none">
+                  {leagueMetrics.avgMmr}
+                </span>
+                <span className="text-[10px] font-black uppercase text-accent tracking-wider">MMR</span>
+              </div>
+              <div className="text-[10px] font-mono text-white/40 truncate mt-1">
+                League Benchmark
+              </div>
+            </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-4xl font-black text-white tracking-tighter tabular-nums leading-none">
-              {leagueMetrics.totalGoals}
-            </span>
-            <span className="text-[10px] font-black uppercase text-rose-400 tracking-widest">GOALS</span>
-          </div>
-          <div className="mt-2 h-1 w-full bg-white/5 rounded-full overflow-hidden">
-            <div className="h-full bg-rose-500 rounded-full w-3/4 shadow-[0_0_10px_rgba(244,63,94,0.8)]" />
+
+          {/* 4. TOTAL GOL */}
+          <div className="p-3.5 sm:p-4 lg:p-5 flex items-center gap-3 sm:gap-3.5 group hover:bg-rose-500/[0.04] transition-colors">
+            <div className="relative w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center">
+              <svg className="w-full h-full -rotate-90 drop-shadow-[0_0_8px_rgba(244,63,94,0.4)]" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="3" />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  pathLength={100}
+                  fill="none"
+                  stroke="#F43F5E"
+                  className="transition-all duration-700"
+                  strokeWidth="3"
+                  strokeDasharray={`${Math.min(100, (parseFloat(leagueMetrics.goalsPerMatch) / 5) * 100)} 100`}
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="absolute text-[10px] font-mono font-black text-rose-400 tabular-nums">
+                {leagueMetrics.goalsPerMatch}
+              </span>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.15em] text-white/45">
+                <span>TOTAL GOL</span>
+                <Flame className="w-3 h-3 text-rose-500/80" />
+              </div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="text-2xl sm:text-3xl font-black text-white tracking-tighter tabular-nums leading-none">
+                  {leagueMetrics.totalGoals.toLocaleString()}
+                </span>
+                <span className="text-[10px] font-black uppercase text-rose-400 tracking-wider">GOALS</span>
+              </div>
+              <div className="text-[10px] font-mono text-rose-400/70 truncate mt-1">
+                {leagueMetrics.goalsPerMatch} Gol / Match
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -297,7 +297,7 @@ export const TopScorerTable = memo(({
     return (
         <div className="space-y-10 sm:space-y-12">
             {/* 1. BAGIAN ATAS: HERO CARDS (PREDATOR & PEDOFIL - TETAP DIPERTAHANKAN) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-6xl 2xl:max-w-7xl mx-auto px-2 sm:px-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto px-3 sm:px-6">
                 {predator ? (
                     <Card 
                         className="relative overflow-hidden border-2 sm:border-4 rounded-2xl sm:rounded-[2rem] p-4 sm:p-8 group/pred-card hover:border-white transition-all duration-500 animate-in fade-in zoom-in-95 cursor-pointer"
@@ -499,7 +499,8 @@ export const TopScorerTable = memo(({
             </div>
 
             {/* 2. BAGIAN UTAMA: TABEL GOLDEN BOOT BROADCAST TELEMETRY (NEW DESIGN) */}
-            <div className="max-w-6xl 2xl:max-w-7xl mx-auto w-full overflow-hidden border border-white/10 rounded-2xl sm:rounded-[2.5rem] bg-gradient-to-b from-[#0A101D]/95 via-black/90 to-[#070B14]/95 shadow-2xl relative backdrop-blur-3xl">
+            <div className="px-3 sm:px-6">
+            <div className="max-w-5xl mx-auto w-full overflow-hidden border border-white/10 rounded-2xl sm:rounded-[2.5rem] bg-gradient-to-b from-[#0A101D]/95 via-black/90 to-[#070B14]/95 shadow-2xl relative backdrop-blur-3xl">
                 {/* Top Laser Accent */}
                 <div 
                     className="h-[2px] w-full"
@@ -884,6 +885,7 @@ export const TopScorerTable = memo(({
                         <span>3G+ = HATTRICK/LEBIH</span>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     );

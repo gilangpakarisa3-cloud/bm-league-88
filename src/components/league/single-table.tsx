@@ -361,14 +361,14 @@ export const SingleTable = memo(
         <div className="w-full overflow-x-hidden md:overflow-x-auto scrollbar-ultra-sport">
           <Table className="w-full table-fixed md:table-auto md:min-w-full border-collapse">
             <TableHeader>
-              <TableRow className="hover:bg-transparent border-b border-white/10 h-10 sm:h-12 xl:h-14 bg-black/60 backdrop-blur-md">
-                <TableHead className="w-7 sm:w-14 xl:w-20 text-center font-black text-white/45 uppercase text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.2em] px-0.5 sm:px-1">
+              <TableRow className="hover:bg-transparent border-b border-white/10 h-10 sm:h-11 xl:h-12 bg-black/60 backdrop-blur-md">
+                <TableHead className="w-7 sm:w-12 xl:w-14 text-center font-black text-white/45 uppercase text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.2em] px-0.5 sm:px-1">
                   #
                 </TableHead>
-                <TableHead className="text-left font-black text-white/45 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.2em] w-auto md:min-w-[280px] xl:min-w-[360px] 2xl:min-w-[440px] uppercase pl-1 sm:pl-4 xl:pl-6">
+                <TableHead className="text-left font-black text-white/45 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.2em] w-auto md:min-w-[230px] xl:min-w-[270px] uppercase pl-1 sm:pl-3 xl:pl-4">
                   {t('player')}
                 </TableHead>
-                <TableHead className="text-center font-black text-white/45 w-7 sm:w-12 xl:w-16 2xl:w-20 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase px-0.5 sm:px-1">
+                <TableHead className="text-center font-black text-white/45 w-7 sm:w-10 xl:w-12 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase px-0.5 sm:px-1">
                   {t('played_short')}
                 </TableHead>
                 <TableHead className="md:hidden text-center font-black text-white/45 w-[52px] text-[9px] tracking-wider uppercase px-0.5">
@@ -377,35 +377,35 @@ export const SingleTable = memo(
                 <TableHead className="md:hidden text-center font-black text-white/45 w-[42px] text-[9px] tracking-wider uppercase px-0.5">
                   GOL
                 </TableHead>
-                <TableHead className="hidden md:table-cell text-center font-black text-emerald-400/80 w-12 xl:w-16 2xl:w-20 text-[10px] xl:text-[11px] tracking-[0.15em] uppercase px-1">
+                <TableHead className="hidden md:table-cell text-center font-black text-emerald-400/80 w-10 xl:w-12 text-[10px] xl:text-[11px] tracking-[0.15em] uppercase px-1">
                   {t('w_short')}
                 </TableHead>
-                <TableHead className="hidden md:table-cell text-center font-black text-amber-400/80 w-12 xl:w-16 2xl:w-20 text-[10px] xl:text-[11px] tracking-[0.15em] uppercase px-1">
+                <TableHead className="hidden md:table-cell text-center font-black text-amber-400/80 w-10 xl:w-12 text-[10px] xl:text-[11px] tracking-[0.15em] uppercase px-1">
                   {t('d_short')}
                 </TableHead>
-                <TableHead className="hidden md:table-cell text-center font-black text-rose-400/80 w-12 xl:w-16 2xl:w-20 text-[10px] xl:text-[11px] tracking-[0.15em] uppercase px-1">
+                <TableHead className="hidden md:table-cell text-center font-black text-rose-400/80 w-10 xl:w-12 text-[10px] xl:text-[11px] tracking-[0.15em] uppercase px-1">
                   {t('l_short')}
                 </TableHead>
                 <TableHead
                   className={cn(
-                    'text-center font-black w-9 sm:w-14 xl:w-18 2xl:w-22 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase px-0.5 sm:px-1',
+                    'text-center font-black w-9 sm:w-10 xl:w-12 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase px-0.5 sm:px-1',
                     activeTheme.primaryText
                   )}
                 >
                   {t('gd_short')}
                 </TableHead>
-                <TableHead className="hidden md:table-cell text-center font-black text-white/40 w-12 xl:w-16 2xl:w-20 text-[9px] xl:text-[10px] tracking-wider uppercase px-1">
+                <TableHead className="hidden md:table-cell text-center font-black text-white/40 w-10 xl:w-12 text-[9px] xl:text-[10px] tracking-wider uppercase px-1">
                   {t('gf_short')}
                 </TableHead>
-                <TableHead className="hidden md:table-cell text-center font-black text-white/40 w-12 xl:w-16 2xl:w-20 text-[9px] xl:text-[10px] tracking-wider uppercase px-1">
+                <TableHead className="hidden md:table-cell text-center font-black text-white/40 w-10 xl:w-12 text-[9px] xl:text-[10px] tracking-wider uppercase px-1">
                   {t('ga_short')}
                 </TableHead>
-                <TableHead className="hidden xl:table-cell text-center font-black text-white/40 w-44 2xl:w-52 text-[10px] tracking-[0.2em] uppercase px-2">
+                <TableHead className="hidden xl:table-cell text-center font-black text-white/40 w-36 xl:w-40 text-[10px] tracking-[0.2em] uppercase px-2">
                   FORM
                 </TableHead>
                 <TableHead
                   className={cn(
-                    'text-center font-black w-10 sm:w-16 xl:w-24 2xl:w-28 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase pr-2 sm:pr-4 xl:pr-6',
+                    'text-center font-black w-10 sm:w-14 xl:w-16 text-[10px] xl:text-[11px] tracking-wider sm:tracking-[0.15em] uppercase pr-2 sm:pr-3 xl:pr-4',
                     activeTheme.primaryText
                   )}
                 >
@@ -460,7 +460,7 @@ export const SingleTable = memo(
                       if (isMobile) handleRowSelect(entry);
                     }}
                     className={cn(
-                      'transition-all h-[60px] sm:h-18 xl:h-20 2xl:h-[84px] border-b border-white/[0.06] relative group/row overflow-hidden max-md:cursor-pointer max-md:active:bg-white/[0.08]',
+                      'transition-all h-[58px] sm:h-15 xl:h-16 border-b border-white/[0.06] relative group/row overflow-hidden max-md:cursor-pointer max-md:active:bg-white/[0.08]',
                       isPromotionZone
                         ? 'bg-emerald-500/[0.04] hover:bg-emerald-500/[0.08]'
                         : isFirst
@@ -475,7 +475,7 @@ export const SingleTable = memo(
                     )}
                   >
                     {/* Rank Cell with 3px Vertical Zone Laser Indicator */}
-                    <TableCell className="relative p-0 text-center w-10 sm:w-16 xl:w-20">
+                    <TableCell className="relative p-0 text-center w-8 sm:w-12 xl:w-14">
                       <div
                         className={cn(
                           'absolute left-0 top-2 bottom-2 w-[3px] sm:w-1.5 rounded-r-full transition-all duration-300',
@@ -494,24 +494,24 @@ export const SingleTable = memo(
                         )}
                       />
 
-                      <div className="flex items-center justify-center pl-1 sm:pl-3">
+                      <div className="flex items-center justify-center pl-1 sm:pl-2">
                         {isFirst ? (
                           <div
                             className={cn(
-                              'w-6 h-6 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-lg sm:rounded-xl font-black text-xs sm:text-base xl:text-lg flex items-center justify-center group-hover/row:scale-110 transition-transform font-headline tabular-nums',
+                              'w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl font-black text-xs sm:text-sm xl:text-[15px] flex items-center justify-center group-hover/row:scale-110 transition-transform font-headline tabular-nums',
                               activeTheme.tableLeaderGradient
                             )}
                           >
                             1
                           </div>
                         ) : isPromotionZone ? (
-                          <div className="w-6 h-6 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-lg sm:rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-black text-xs sm:text-base xl:text-lg flex items-center justify-center shadow-[0_0_12px_rgba(52,211,153,0.25)] font-headline tabular-nums">
+                          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-black text-xs sm:text-sm xl:text-[15px] flex items-center justify-center shadow-[0_0_12px_rgba(52,211,153,0.25)] font-headline tabular-nums">
                             {entry.rank}
                           </div>
                         ) : isUpperBracketZone ? (
                           <div
                             className={cn(
-                              'w-6 h-6 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-lg sm:rounded-xl font-black text-xs sm:text-base xl:text-lg flex items-center justify-center font-headline border tabular-nums',
+                              'w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl font-black text-xs sm:text-sm xl:text-[15px] flex items-center justify-center font-headline border tabular-nums',
                               activeTheme.tablePlayoffRankBadge ||
                                 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
                             )}
@@ -519,15 +519,15 @@ export const SingleTable = memo(
                             {entry.rank}
                           </div>
                         ) : isLowerBracketZone ? (
-                          <div className="w-6 h-6 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-lg sm:rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 font-black text-xs sm:text-base xl:text-lg flex items-center justify-center font-headline tabular-nums">
+                          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 font-black text-xs sm:text-sm xl:text-[15px] flex items-center justify-center font-headline tabular-nums">
                             {entry.rank}
                           </div>
                         ) : isRelegationZone ? (
-                          <div className="w-6 h-6 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-lg sm:rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 font-black text-xs sm:text-base xl:text-lg flex items-center justify-center font-headline tabular-nums">
+                          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 font-black text-xs sm:text-sm xl:text-[15px] flex items-center justify-center font-headline tabular-nums">
                             {entry.rank}
                           </div>
                         ) : (
-                          <div className="w-6 h-6 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-lg sm:rounded-xl bg-white/[0.04] border border-white/10 text-white/60 font-black text-xs sm:text-base xl:text-lg flex items-center justify-center group-hover/row:text-white transition-all font-headline tabular-nums">
+                          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-white/[0.04] border border-white/10 text-white/60 font-black text-xs sm:text-sm xl:text-[15px] flex items-center justify-center group-hover/row:text-white transition-all font-headline tabular-nums">
                             {entry.rank}
                           </div>
                         )}
@@ -535,9 +535,9 @@ export const SingleTable = memo(
                     </TableCell>
 
                     {/* Athlete & Team Cell — Zero Overflow on Mobile */}
-                    <TableCell className="relative overflow-hidden md:overflow-visible py-2 sm:py-3 pl-1 pr-0.5 sm:pl-4 xl:pl-6 md:min-w-[280px] xl:min-w-[360px] 2xl:min-w-[440px]">
+                    <TableCell className="relative overflow-hidden md:overflow-visible py-1.5 sm:py-2 pl-1 pr-0.5 sm:pl-3 xl:pl-4 md:min-w-[230px] xl:min-w-[270px]">
                       <div
-                        className="flex items-center gap-1.5 sm:gap-3.5 cursor-pointer group/node min-w-0"
+                        className="flex items-center gap-1.5 sm:gap-3 cursor-pointer group/node min-w-0"
                         onClick={(e) => {
                           if (!isMobile) {
                             e.stopPropagation();
@@ -557,7 +557,7 @@ export const SingleTable = memo(
                           />
                           <Avatar
                             className={cn(
-                              'h-7 w-7 sm:h-11 sm:w-11 xl:h-12 xl:w-12 rounded-lg sm:rounded-2xl border transition-all duration-300 shadow-md relative z-10',
+                              'h-7 w-7 sm:h-10 sm:w-10 rounded-lg sm:rounded-2xl border transition-all duration-300 shadow-md relative z-10',
                               isDefendingChampion
                                 ? 'border-amber-400/80 shadow-[0_0_14px_rgba(251,191,36,0.35)]'
                                 : isFirst
@@ -617,10 +617,10 @@ export const SingleTable = memo(
                                 'font-bold tracking-tight sm:tracking-wide transition-colors uppercase font-headline leading-tight truncate md:whitespace-nowrap min-w-0',
                                 isFirst
                                   ? cn(
-                                      'text-[13px] sm:text-base xl:text-base 2xl:text-[17px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]',
+                                      'text-[13px] sm:text-sm xl:text-[15px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]',
                                       activeTheme.primaryText
                                     )
-                                  : 'text-[13px] sm:text-sm xl:text-base 2xl:text-[17px] text-white group-hover/node:text-white'
+                                  : 'text-[13px] sm:text-sm xl:text-[15px] text-white group-hover/node:text-white'
                               )}
                               suppressHydrationWarning
                             >
@@ -725,7 +725,7 @@ export const SingleTable = memo(
 
                     {/* M (Main / Played) */}
                     <TableCell
-                      className="text-center px-0.5 sm:px-1 xl:px-3 text-[12px] sm:text-xs xl:text-sm 2xl:text-base font-bold sm:font-black text-white/80 tabular-nums font-mono"
+                      className="text-center px-0.5 sm:px-1 xl:px-1.5 text-[12px] sm:text-xs xl:text-[13px] font-bold sm:font-black text-white/80 tabular-nums font-mono"
                       suppressHydrationWarning
                     >
                       {entry.played}
@@ -755,7 +755,7 @@ export const SingleTable = memo(
 
                     {/* W (Menang / Win) — Desktop Only */}
                     <TableCell
-                      className="hidden md:table-cell text-center px-1 xl:px-3 text-xs xl:text-sm 2xl:text-base font-black text-emerald-400 tabular-nums font-mono"
+                      className="hidden md:table-cell text-center sm:px-1 xl:px-1.5 text-xs xl:text-[13px] font-black text-emerald-400 tabular-nums font-mono"
                       suppressHydrationWarning
                     >
                       {entry.win}
@@ -763,7 +763,7 @@ export const SingleTable = memo(
 
                     {/* S (Seri / Draw) — Desktop Only */}
                     <TableCell
-                      className="hidden md:table-cell text-center px-1 xl:px-3 text-xs xl:text-sm 2xl:text-base font-black text-amber-400 tabular-nums font-mono"
+                      className="hidden md:table-cell text-center sm:px-1 xl:px-1.5 text-xs xl:text-[13px] font-black text-amber-400 tabular-nums font-mono"
                       suppressHydrationWarning
                     >
                       {entry.draw}
@@ -771,7 +771,7 @@ export const SingleTable = memo(
 
                     {/* K (Kalah / Loss) — Desktop Only */}
                     <TableCell
-                      className="hidden md:table-cell text-center px-1 xl:px-3 text-xs xl:text-sm 2xl:text-base font-black text-rose-400 tabular-nums font-mono"
+                      className="hidden md:table-cell text-center sm:px-1 xl:px-1.5 text-xs xl:text-[13px] font-black text-rose-400 tabular-nums font-mono"
                       suppressHydrationWarning
                     >
                       {entry.loss}
@@ -780,7 +780,7 @@ export const SingleTable = memo(
                     {/* SG (Goal Difference) */}
                     <TableCell
                       className={cn(
-                        'text-center px-0.5 sm:px-1 xl:px-3 text-[12px] sm:text-xs xl:text-sm 2xl:text-base font-bold sm:font-black tabular-nums font-mono transition-all',
+                        'text-center px-0.5 sm:px-1 xl:px-1.5 text-[12px] sm:text-xs xl:text-[13px] font-bold sm:font-black tabular-nums font-mono transition-all',
                         entry.goalDifference > 0
                           ? cn(activeTheme.primaryText, 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]')
                           : entry.goalDifference < 0
@@ -794,7 +794,7 @@ export const SingleTable = memo(
 
                     {/* GM (Goals For) — Desktop Only */}
                     <TableCell
-                      className="hidden md:table-cell text-center px-1 xl:px-3 text-xs xl:text-sm 2xl:text-base font-bold text-white/40 tabular-nums font-mono"
+                      className="hidden md:table-cell text-center sm:px-1 xl:px-1.5 text-xs xl:text-[13px] font-bold text-white/40 tabular-nums font-mono"
                       suppressHydrationWarning
                     >
                       {entry.goalsFor}
@@ -802,7 +802,7 @@ export const SingleTable = memo(
 
                     {/* GK (Goals Against) — Desktop Only */}
                     <TableCell
-                      className="hidden md:table-cell text-center px-1 xl:px-3 text-xs xl:text-sm 2xl:text-base font-bold text-white/40 tabular-nums font-mono"
+                      className="hidden md:table-cell text-center sm:px-1 xl:px-1.5 text-xs xl:text-[13px] font-bold text-white/40 tabular-nums font-mono"
                       suppressHydrationWarning
                     >
                       {entry.goalsAgainst}
@@ -810,7 +810,7 @@ export const SingleTable = memo(
 
                     {/* FORM (5 Laga Terakhir) — XL Desktop */}
                     <TableCell className="hidden xl:table-cell text-center px-2">
-                      <div className="flex justify-center gap-1 xl:gap-1.5">
+                      <div className="flex justify-center gap-1">
                         {playerForm.length > 0 ? (
                           <TooltipProvider delayDuration={150}>
                             {playerForm.map((formItem, i) => {
@@ -824,7 +824,7 @@ export const SingleTable = memo(
                                   <TooltipTrigger asChild>
                                     <div
                                       className={cn(
-                                        'w-6 h-6 xl:w-7 xl:h-7 rounded-lg flex items-center justify-center text-[10px] font-black border transition-all cursor-pointer hover:scale-110',
+                                        'w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black border transition-all cursor-pointer hover:scale-110',
                                         isWin
                                           ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 shadow-[0_0_8px_rgba(16,185,129,0.3)] hover:bg-emerald-500/30'
                                           : isLoss
@@ -907,10 +907,10 @@ export const SingleTable = memo(
                     </TableCell>
 
                     {/* P (Points) */}
-                    <TableCell className="text-center px-0.5 sm:px-3 tabular-nums pr-2 sm:pr-4 xl:pr-6">
+                    <TableCell className="text-center px-0.5 sm:px-1.5 tabular-nums pr-2 sm:pr-3 xl:pr-4">
                       <span
                         className={cn(
-                          'inline-block min-w-[1.65rem] sm:min-w-[3rem] xl:min-w-[3.5rem] px-1 sm:px-3 xl:px-4 py-0.5 sm:py-1 xl:py-1.5 rounded-lg sm:rounded-xl font-black text-[11.5px] sm:text-lg xl:text-xl tabular-nums transition-all duration-300 font-headline',
+                          'inline-block min-w-[1.65rem] sm:min-w-[2.5rem] xl:min-w-[2.75rem] px-1 sm:px-2.5 py-0.5 sm:py-1 rounded-lg sm:rounded-xl font-black text-[11.5px] sm:text-base xl:text-lg tabular-nums transition-all duration-300 font-headline',
                           isFirst ? activeTheme.pointsBadgeLeader : activeTheme.pointsBadge
                         )}
                         suppressHydrationWarning
