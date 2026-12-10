@@ -1,16 +1,17 @@
+import { downloadPosterBlob } from '@/lib/poster-capture';
+
 /**
  * Shares a rendered PNG Blob via the Web Share API (`navigator.share({ files })`)
  * when supported by the browser/PWA, falling back to a direct PNG download.
  */
 export async function sharePosterFile({
   blob,
-  getFallbackDataUrl,
   fileName,
   title,
   text,
 }: {
   blob: Blob;
-  getFallbackDataUrl: () => Promise<string>;
+  getFallbackDataUrl?: () => Promise<string>;
   fileName: string;
   title: string;
   text: string;
@@ -39,10 +40,6 @@ export async function sharePosterFile({
     }
   }
 
-  const dataUrl = await getFallbackDataUrl();
-  const link = document.createElement('a');
-  link.download = fileName;
-  link.href = dataUrl;
-  link.click();
+  downloadPosterBlob(blob, fileName);
   return { status: 'downloaded' };
 }

@@ -8,11 +8,16 @@ import {
   ResponsiveModalDescription,
 } from '@/components/ui/responsive-modal';
 import { sharePosterFile } from '@/lib/native-share';
+import {
+  capturePosterBlob,
+  copyPosterBlobToClipboard,
+  downloadPosterBlob,
+  sanitizeFileName,
+} from '@/lib/poster-capture';
 import { triggerHaptic } from '@/lib/haptics';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
-import { toBlob, toPng } from 'html-to-image';
 import { Copy, Check, Download, Share2, Swords, Calendar, Clock, Trophy, Zap, Shield, Flame } from 'lucide-react';
 import { resolveLogo } from '@/lib/logo-utils';
 import { getSeasonTheme } from '@/lib/season-theme';
@@ -283,57 +288,42 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
     return { final1, final2 };
   };
 
-  const captureOptions = {
-    includeQueryParams: true,
-    cacheBust: false,
-    pixelRatio: 2,
-    backgroundColor: '#05070B',
-    skipFonts: false,
+  const captureCardBlob = async (): Promise<Blob> => {
+    if (!cardRef.current) throw new Error('Kartu belum siap dirender.');
+    await prepareCardImages();
+    return capturePosterBlob(cardRef.current, {
+      pixelRatio: 2,
+      backgroundColor: '#05070B',
+    });
   };
+
+  const getFileName = () => `BM88-MATCH-${sanitizeFileName(p1Name)}-vs-${sanitizeFileName(p2Name)}.png`;
 
   const handleCopyBoth = async () => {
     if (!cardRef.current) return;
     try {
       setIsCopyingImage(true);
 
-      // 1. Ensure DOM contains distinct Base64 data URLs
-      await prepareCardImages();
-
-      // 2. Render image blob via html-to-image
-      const blob = await toBlob(cardRef.current, captureOptions);
-      if (!blob) throw new Error('Gagal merender poster kartu.');
-
-      let imageCopied = false;
-
-      // 3. Copy image to system clipboard
-      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof window.ClipboardItem !== 'undefined') {
-        try {
-          const item = new window.ClipboardItem({ 'image/png': blob });
-          await navigator.clipboard.write([item]);
-          imageCopied = true;
-        } catch (imgErr) {
-          console.warn('Clipboard write image failed:', imgErr);
-        }
-      }
+      // Start rendering immediately and pass Promise<Blob> to ClipboardItem
+      // so mobile PWA/Safari preserves the user gesture
+      const blobPromise = captureCardBlob();
+      const imageCopied = await copyPosterBlobToClipboard(blobPromise);
 
       if (imageCopied) {
         setIsCopiedImage(true);
         toast({
           title: 'Gambar Kartu Berhasil Disalin! 📋',
-          description: 'Tekan Ctrl+V di WhatsApp untuk paste gambar. Gunakan tombol "Kirim ke WA" atau "Salin Teks" untuk teksnya.',
+          description: 'Tempel (Paste) langsung di WhatsApp. Gunakan tombol "Kirim ke WA" atau "Salin Teks" untuk caption-nya.',
         });
         setTimeout(() => setIsCopiedImage(false), 3500);
       } else {
-        // Fallback: auto download PNG
-        const dataUrl = await toPng(cardRef.current, captureOptions);
-        const link = document.createElement('a');
-        link.download = `BM88-${p1Name}-vs-${p2Name}.png`;
-        link.href = dataUrl;
-        link.click();
+        // Fallback: download PNG reliably via Object URL
+        const blob = await blobPromise;
+        downloadPosterBlob(blob, getFileName());
         setIsCopiedImage(true);
         toast({
           title: 'Gambar Terunduh! 📥',
-          description: 'Gambar otomatis diunduh untuk dikirim ke WA.',
+          description: 'Clipboard gambar tidak didukung di perangkat ini; gambar PNG otomatis diunduh.',
         });
         setTimeout(() => setIsCopiedImage(false), 3500);
       }
@@ -342,7 +332,7 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
       toast({
         variant: 'destructive',
         title: 'Gagal Memproses Kartu',
-        description: err.message || 'Terjadi kesalahan saat merender kartu.',
+        description: err?.message || 'Terjadi kesalahan saat merender kartu.',
       });
     } finally {
       setIsCopyingImage(false);
@@ -350,14 +340,10 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
   };
 
   const handleSendToWhatsApp = async () => {
-    // 1. Copy image first so user can simply Ctrl+V after WhatsApp opens
+    // 1. Copy image first so user can simply paste after WhatsApp opens
     if (cardRef.current) {
       try {
-        await prepareCardImages();
-        const blob = await toBlob(cardRef.current, captureOptions);
-        if (blob && navigator.clipboard && typeof window.ClipboardItem !== 'undefined') {
-          await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
-        }
+        await copyPosterBlobToClipboard(captureCardBlob());
       } catch (e) {
         console.warn('Silent copy image for WA link failed:', e);
       }
@@ -370,7 +356,7 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
 
     toast({
       title: 'WhatsApp Dibuka & Gambar Disalin! 🚀',
-      description: 'Pilih chat di WA, teks sudah terisi otomatis. Tinggal tekan Ctrl+V untuk lampirkan gambarnya!',
+      description: 'Pilih chat di WA, teks sudah terisi otomatis. Tinggal paste untuk lampirkan gambarnya!',
     });
   };
 
@@ -378,36 +364,40 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
     if (!cardRef.current) return;
     try {
       setIsCopyingImage(true);
-      await prepareCardImages();
-      const dataUrl = await toPng(cardRef.current, captureOptions);
-      const link = document.createElement('a');
-      link.download = `BM88-MATCH-${p1Name}-vs-${p2Name}.png`;
-      link.href = dataUrl;
-      link.click();
+      const blob = await captureCardBlob();
+      downloadPosterBlob(blob, getFileName());
       toast({
         title: 'Gambar Berhasil Diunduh!',
-        description: 'File resolusi tinggi siap dibagikan ke WhatsApp.',
+        description: 'File PNG resolusi tinggi siap dibagikan ke WhatsApp.',
       });
     } catch (err: any) {
       toast({
         variant: 'destructive',
         title: 'Gagal Mengunduh Gambar',
-        description: err.message,
+        description: err?.message || 'Terjadi kesalahan saat mengunduh gambar.',
       });
     } finally {
       setIsCopyingImage(false);
     }
   };
 
-  const handleCopyText = () => {
+  const handleCopyText = async () => {
     const text = getShareText();
-    navigator.clipboard.writeText(text);
-    setIsCopiedText(true);
-    toast({
-      title: 'Teks WA Disalin! 💬',
-      description: 'Format pesan teks rapi siap dipaste ke caption gambar di WhatsApp.',
-    });
-    setTimeout(() => setIsCopiedText(false), 2500);
+    try {
+      await navigator.clipboard.writeText(text);
+      setIsCopiedText(true);
+      toast({
+        title: 'Teks WA Disalin! 💬',
+        description: 'Format pesan teks rapi siap dipaste ke caption gambar di WhatsApp.',
+      });
+      setTimeout(() => setIsCopiedText(false), 2500);
+    } catch {
+      toast({
+        variant: 'destructive',
+        title: 'Gagal Menyalin Teks',
+        description: 'Izin clipboard ditolak oleh browser.',
+      });
+    }
   };
 
   const handleNativeShare = async () => {
@@ -415,14 +405,11 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
     triggerHaptic('medium');
     try {
       setIsCopyingImage(true);
-      await prepareCardImages();
-      const blob = await toBlob(cardRef.current, captureOptions);
-      if (!blob) throw new Error('Gagal merender poster kartu.');
+      const blob = await captureCardBlob();
 
       const result = await sharePosterFile({
         blob,
-        getFallbackDataUrl: () => toPng(cardRef.current!, captureOptions),
-        fileName: `BM88-MATCH-${p1Name}-vs-${p2Name}.png`,
+        fileName: getFileName(),
         title: `BM League 88: ${p1Name} vs ${p2Name}`,
         text: getShareText(),
       });
@@ -437,7 +424,7 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
       toast({
         variant: 'destructive',
         title: 'Gagal Membagikan Poster',
-        description: err.message || 'Terjadi kesalahan saat membagikan poster.',
+        description: err?.message || 'Terjadi kesalahan saat membagikan poster.',
       });
     } finally {
       setIsCopyingImage(false);
