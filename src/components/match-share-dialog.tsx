@@ -9,11 +9,11 @@ import {
 } from '@/components/ui/responsive-modal';
 import { sharePosterFile } from '@/lib/native-share';
 import {
-  capturePosterBlob,
   copyPosterBlobToClipboard,
   downloadPosterBlob,
   sanitizeFileName,
 } from '@/lib/poster-capture';
+import { renderMatchPosterCanvas } from '@/lib/match-poster-canvas';
 import { triggerHaptic } from '@/lib/haptics';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
@@ -289,11 +289,24 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
   };
 
   const captureCardBlob = async (): Promise<Blob> => {
-    if (!cardRef.current) throw new Error('Kartu belum siap dirender.');
-    await prepareCardImages();
-    return capturePosterBlob(cardRef.current, {
-      pixelRatio: 2,
-      backgroundColor: '#05070B',
+    const { final1, final2 } = await prepareCardImages();
+    return renderMatchPosterCanvas({
+      primaryHex,
+      isCrimsonTheme: theme.themeKey === 'crimson',
+      roundLabel,
+      seasonName: activeSeason?.name || 'CHAMPIONSHIP',
+      p1Name,
+      t1Name,
+      logo1Src: final1 || logo1Src,
+      p2Name,
+      t2Name,
+      logo2Src: final2 || logo2Src,
+      isCompleted: Boolean(match.isCompleted),
+      player1Score: match.player1Score ?? 0,
+      player2Score: match.player2Score ?? 0,
+      isMatchBo3: Boolean(isMatchBo3),
+      formattedDate,
+      formattedTime,
     });
   };
 
@@ -468,7 +481,7 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 flex items-center justify-center bg-black/40">
           <div 
             ref={cardRef}
-            className="w-full max-w-[500px] rounded-[1.5rem] p-5 sm:p-6 relative overflow-hidden font-sans select-none flex flex-col justify-between"
+            className="w-full max-w-[500px] min-w-0 rounded-[1.5rem] p-3.5 sm:p-6 relative overflow-hidden font-sans select-none flex flex-col justify-between"
             style={{
               backgroundColor: '#05070B',
               boxShadow: `0 20px 50px -10px rgba(0,0,0,0.95), 0 0 35px ${primaryHex}20`,
@@ -498,44 +511,44 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
             <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 rounded-br-xl pointer-events-none" style={{ borderColor: primaryHex }} />
 
             {/* TOP HEADER: Completely Symmetrical Broadcast Bar */}
-            <div className="relative z-10 flex items-center justify-between pb-4 mb-4 border-b border-white/15">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-1.5 pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-white/15">
               {/* Left: League Badge */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <div 
-                  className="px-3 py-1 rounded-md font-black text-[11px] uppercase tracking-wider flex items-center gap-1.5 shadow-md"
+                  className="px-2 sm:px-3 py-1 rounded-md font-black text-[10px] sm:text-[11px] uppercase tracking-wider flex items-center gap-1 shadow-md whitespace-nowrap"
                   style={{
                     backgroundColor: primaryHex,
                     color: theme.themeKey === 'crimson' ? '#ffffff' : '#000000',
                   }}
                 >
-                  <Flame className="w-3.5 h-3.5 fill-current" />
+                  <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current shrink-0" />
                   BM LEAGUE 88
                 </div>
-                <div className="px-2 py-0.5 rounded bg-white/10 text-[10px] font-black uppercase tracking-widest text-white/80 border border-white/10">
+                <div className="px-1.5 sm:px-2 py-0.5 rounded bg-white/10 text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-white/80 border border-white/10 whitespace-nowrap">
                   {roundLabel}
                 </div>
               </div>
 
               {/* Right: Season Title Badge */}
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/15 shadow-inner">
-                <Zap className="w-3.5 h-3.5 fill-current" style={{ color: primaryHex }} />
-                <span className="text-[10px] font-black uppercase tracking-wider text-white/90 truncate max-w-[180px]">
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/15 shadow-inner min-w-0 max-w-full">
+                <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current shrink-0" style={{ color: primaryHex }} />
+                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-white/90 truncate max-w-[140px] sm:max-w-[180px]">
                   {activeSeason?.name || 'CHAMPIONSHIP'}
                 </span>
               </div>
             </div>
 
             {/* MAIN BATTLE ARENA: Symmetrical 3-Column Grid */}
-            <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-4">
+            <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-2 py-3 sm:py-4">
               {/* Player 1 (Home) */}
-              <div className="flex flex-col items-center text-center justify-center space-y-2.5 px-2">
+              <div className="min-w-0 flex flex-col items-center text-center justify-center space-y-2 px-1 sm:px-2">
                 {/* Logo Frame */}
                 <div className="relative group">
                   <div 
                     className="absolute -inset-2 rounded-2xl blur-lg opacity-40 transition-all"
                     style={{ backgroundColor: primaryHex }}
                   />
-                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-[#151c28] to-[#0a0f16] border-2 border-white/20 p-2 shadow-2xl flex items-center justify-center overflow-hidden">
+                  <div className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-[#151c28] to-[#0a0f16] border-2 border-white/20 p-1.5 sm:p-2 shadow-2xl flex items-center justify-center overflow-hidden">
                     {/* Inner Cyber Glow */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
                     {logo1Src ? (
@@ -547,18 +560,18 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
                         crossOrigin="anonymous"
                       />
                     ) : (
-                      <Shield className="w-10 h-10 text-white/30 relative z-10" />
+                      <Shield className="w-8 h-8 sm:w-10 sm:h-10 text-white/30 relative z-10" />
                     )}
                   </div>
                 </div>
 
                 {/* Name & Club */}
-                <div className="w-full flex flex-col items-center">
-                  <h3 className="text-base sm:text-lg font-black text-white uppercase tracking-tight font-headline truncate w-full text-center drop-shadow">
+                <div className="w-full min-w-0 flex flex-col items-center">
+                  <h3 className="text-xs sm:text-lg font-black text-white uppercase tracking-tight font-headline truncate w-full text-center drop-shadow">
                     {p1Name}
                   </h3>
-                  <div className="mt-0.5 px-2 py-0.5 rounded-full bg-white/[0.07] border border-white/10 max-w-full">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-white/70 truncate text-center" style={{ color: primaryHex }}>
+                  <div className="mt-0.5 px-1.5 sm:px-2 py-0.5 rounded-full bg-white/[0.07] border border-white/10 max-w-full">
+                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-white/70 truncate text-center" style={{ color: primaryHex }}>
                       {t1Name}
                     </p>
                   </div>
@@ -566,30 +579,30 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
               </div>
 
               {/* Center VS / Score Broadcast Core */}
-              <div className="flex flex-col items-center justify-center px-2">
+              <div className="flex flex-col items-center justify-center px-1 sm:px-2 shrink-0">
                 {match.isCompleted ? (
                   <div className="flex flex-col items-center">
                     {/* Futuristic Score Box */}
                     <div 
-                      className="px-5 py-2 rounded-2xl border-2 flex items-center gap-3.5 shadow-2xl backdrop-blur-md"
+                      className="px-3 py-1.5 sm:px-5 sm:py-2 rounded-xl sm:rounded-2xl border-2 flex items-center gap-2 sm:gap-3.5 shadow-2xl backdrop-blur-md"
                       style={{
                         backgroundColor: 'rgba(5, 7, 11, 0.85)',
                         borderColor: `${primaryHex}80`,
                         boxShadow: `0 0 25px ${primaryHex}35`,
                       }}
                     >
-                      <span className="text-3xl sm:text-4xl font-black font-headline text-white tracking-tighter">
+                      <span className="text-2xl sm:text-4xl font-black font-headline text-white tracking-tighter">
                         {match.player1Score ?? 0}
                       </span>
-                      <span className="text-white/30 text-sm font-black">:</span>
-                      <span className="text-3xl sm:text-4xl font-black font-headline text-white tracking-tighter">
+                      <span className="text-white/30 text-xs sm:text-sm font-black">:</span>
+                      <span className="text-2xl sm:text-4xl font-black font-headline text-white tracking-tighter">
                         {match.player2Score ?? 0}
                       </span>
                     </div>
 
-                    <div className="mt-2 flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400">
-                      <Trophy className="w-3 h-3" />
-                      <span className="text-[8px] font-black uppercase tracking-widest">
+                    <div className="mt-1.5 sm:mt-2 flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400">
+                      <Trophy className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                      <span className="text-[8px] font-black uppercase tracking-widest whitespace-nowrap">
                         HASIL AKHIR
                       </span>
                     </div>
@@ -599,19 +612,19 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
                     {/* Modern VS Emblem */}
                     <div className="relative">
                       <div 
-                        className="w-13 h-13 rounded-2xl border-2 flex items-center justify-center shadow-2xl relative z-10"
+                        className="w-11 h-11 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl border-2 flex items-center justify-center shadow-2xl relative z-10"
                         style={{
                           backgroundColor: '#0c111c',
                           borderColor: `${primaryHex}70`,
                           boxShadow: `0 0 20px ${primaryHex}30`
                         }}
                       >
-                        <Swords className="w-6 h-6" style={{ color: primaryHex }} />
+                        <Swords className="w-5 h-5 sm:w-6 sm:h-6" style={{ color: primaryHex }} />
                       </div>
                     </div>
 
                     <div 
-                      className="mt-2 px-2.5 py-0.5 rounded-full border text-[8px] font-black uppercase tracking-widest"
+                      className="mt-1.5 sm:mt-2 px-2 sm:px-2.5 py-0.5 rounded-full border text-[8px] font-black uppercase tracking-widest whitespace-nowrap"
                       style={{
                         backgroundColor: `${primaryHex}15`,
                         borderColor: `${primaryHex}40`,
@@ -625,14 +638,14 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
               </div>
 
               {/* Player 2 (Away) */}
-              <div className="flex flex-col items-center text-center justify-center space-y-2.5 px-2">
+              <div className="min-w-0 flex flex-col items-center text-center justify-center space-y-2 px-1 sm:px-2">
                 {/* Logo Frame */}
                 <div className="relative group">
                   <div 
                     className="absolute -inset-2 rounded-2xl blur-lg opacity-40 transition-all"
                     style={{ backgroundColor: primaryHex }}
                   />
-                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-[#151c28] to-[#0a0f16] border-2 border-white/20 p-2 shadow-2xl flex items-center justify-center overflow-hidden">
+                  <div className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-[#151c28] to-[#0a0f16] border-2 border-white/20 p-1.5 sm:p-2 shadow-2xl flex items-center justify-center overflow-hidden">
                     {/* Inner Cyber Glow */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
                     {logo2Src ? (
@@ -644,18 +657,18 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
                         crossOrigin="anonymous"
                       />
                     ) : (
-                      <Shield className="w-10 h-10 text-white/30 relative z-10" />
+                      <Shield className="w-8 h-8 sm:w-10 sm:h-10 text-white/30 relative z-10" />
                     )}
                   </div>
                 </div>
 
                 {/* Name & Club */}
-                <div className="w-full flex flex-col items-center">
-                  <h3 className="text-base sm:text-lg font-black text-white uppercase tracking-tight font-headline truncate w-full text-center drop-shadow">
+                <div className="w-full min-w-0 flex flex-col items-center">
+                  <h3 className="text-xs sm:text-lg font-black text-white uppercase tracking-tight font-headline truncate w-full text-center drop-shadow">
                     {p2Name}
                   </h3>
-                  <div className="mt-0.5 px-2 py-0.5 rounded-full bg-white/[0.07] border border-white/10 max-w-full">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-white/70 truncate text-center" style={{ color: primaryHex }}>
+                  <div className="mt-0.5 px-1.5 sm:px-2 py-0.5 rounded-full bg-white/[0.07] border border-white/10 max-w-full">
+                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-white/70 truncate text-center" style={{ color: primaryHex }}>
                       {t2Name}
                     </p>
                   </div>
@@ -697,10 +710,10 @@ _Pantau statistik & live update di BM League 88 Web App!_`;
           <Button
             type="button"
             onClick={handleSendToWhatsApp}
-            className="flex-1 min-w-[160px] h-11 rounded-xl font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-lg bg-emerald-500 hover:bg-emerald-400 text-black border border-emerald-400/40"
+            className="flex-1 min-w-[140px] h-11 px-3 rounded-xl font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all duration-300 shadow-lg bg-emerald-500 hover:bg-emerald-400 text-black border border-emerald-400/40"
           >
-            <Share2 className="w-4 h-4 mr-2" />
-            KIRIM LANGSUNG KE WA
+            <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 shrink-0" />
+            <span className="truncate">KIRIM KE WA</span>
           </Button>
 
           <Button
