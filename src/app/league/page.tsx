@@ -473,18 +473,45 @@ export default function LeaguePage() {
             />
           </div>
 
-          <div className="space-y-6 sm:space-y-8">
-            <div className="flex flex-col gap-1 items-center justify-center">
-              <h2 className="font-black text-lg sm:text-2xl uppercase tracking-[0.2em] sm:tracking-[0.3em] text-primary pr-4 text-center">
+          <div className="space-y-5 sm:space-y-7 pt-2">
+            <div className="flex flex-col items-center justify-center text-center gap-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.09] backdrop-blur-xl shadow-sm">
+                <span
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{
+                    backgroundColor: theme.primaryHex,
+                    boxShadow: `0 0 8px ${theme.primaryHex}`,
+                  }}
+                />
+                <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.2em] text-white/60">
+                  Telemetry & Treasury
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 Season Insights & Management
               </h2>
-              <div className="h-1 w-16 sm:w-20 bg-primary rounded-full shadow-[0_0_15px_rgba(204,253,1,0.6)]" />
+              <div
+                className="h-[1.5px] w-24 sm:w-36 rounded-full opacity-75"
+                style={{
+                  background: `linear-gradient(to right, transparent, ${theme.primaryHex}, transparent)`,
+                }}
+              />
             </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-              <div className="lg:col-span-8">
+              <div
+                className={cn(
+                  'min-w-0',
+                  activeSeason?.registrationFee && (participantEntries || []).length > 0
+                    ? 'lg:col-span-8'
+                    : 'lg:col-span-12 max-w-[54rem] mx-auto w-full'
+                )}
+              >
                 <LeagueStats
                   tableData={currentTableForWidth as any}
                   matches={matchesForActiveDivision}
+                  allPlayers={allPlayers || []}
+                  teamsById={teamsById}
                   isLoading={isLoadingTable || isLoadingPlayers || isLoadingMatches}
                   seasonType={activeDivisionFormat}
                   isSeasonCoop={
@@ -492,15 +519,17 @@ export default function LeaguePage() {
                   }
                 />
               </div>
-              <div className="lg:col-span-4">
-                <SeasonFinancialHub
-                  activeSeason={activeSeason}
-                  participantEntries={participantEntries}
-                  teamsById={teamsById}
-                  isAdmin={isAdmin}
-                  onPaymentToggle={handlePaymentToggle}
-                />
-              </div>
+              {Boolean(activeSeason?.registrationFee && (participantEntries || []).length > 0) && (
+                <div className="lg:col-span-4 min-w-0">
+                  <SeasonFinancialHub
+                    activeSeason={activeSeason}
+                    participantEntries={participantEntries}
+                    teamsById={teamsById}
+                    isAdmin={isAdmin}
+                    onPaymentToggle={handlePaymentToggle}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
